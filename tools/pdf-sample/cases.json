@@ -1,0 +1,101 @@
+{
+  "business": {
+    "name": "Sample Security & Networks",
+    "address": "120 Example Road\nSpringfield, IL 62704",
+    "email": "office@example.com",
+    "phone": "(555) 010-2030",
+    "payment_details": "Bank: Example Bank\nAccount name: Sample Security & Networks\nAccount number: 000123456789\nRouting: 011000015\nPlease use the invoice number as the reference.",
+    "tax_enabled": true,
+    "tax_name": "VAT",
+    "date_format": "MM/DD/YYYY",
+    "invoice_pictures": true,
+    "quote_pictures": true
+  },
+  "client": {
+    "name": "Jordan Example",
+    "company": "Example Holdings LLC",
+    "email": "jordan@example.org",
+    "address": "77 Test Avenue, Suite 400\nRiverside, CA 92501"
+  },
+  "pictures": { "svc-camera": "camera.png", "svc-cable": "cable.png" },
+  "cases": [
+    {
+      "name": "invoice-background-overdue",
+      "kind": "invoice",
+      "background": true,
+      "payment": { "totalPaid": 500, "totalCredited": 0 },
+      "doc": {
+        "number": "INV-0042",
+        "date": "2026-10-01",
+        "dueDate": "2026-10-31",
+        "currency": "USD",
+        "status": "overdue",
+        "site": "Warehouse B - 14 Industrial Way\nLoading dock cameras",
+        "notes": "Thank you for choosing us. Cameras carry a 2-year warranty; labour is guaranteed for 90 days.",
+        "items": [
+          { "description": "4K dome camera with night vision, wall-mount bracket included", "quantity": 6, "rate": 249.99, "unit": "each", "serviceId": "svc-camera", "taxable": true },
+          { "description": "Cat6 outdoor cable run", "quantity": 120, "rate": 1.85, "unit": "ft", "serviceId": "svc-cable", "taxable": true },
+          { "description": "Installation labour", "quantity": 7.5, "rate": 85, "unit": "hr", "taxable": false },
+          { "description": "NVR configuration and remote viewing setup on up to three phones", "quantity": 1, "rate": 150, "taxable": true },
+          { "description": "Loyalty discount", "isDiscount": true, "discountPercent": 10, "taxable": true }
+        ]
+      }
+    },
+    {
+      "name": "invoice-plain-paid",
+      "kind": "invoice",
+      "background": false,
+      "payment": { "totalPaid": 1092.5, "totalCredited": 0 },
+      "doc": {
+        "number": "INV-0043",
+        "date": "2026-11-02",
+        "dueDate": "2026-12-02",
+        "currency": "USD",
+        "status": "paid",
+        "site": "",
+        "notes": "",
+        "items": [
+          { "description": "Network switch, 16-port PoE+", "quantity": 1, "rate": 600, "taxable": true },
+          { "description": "Rack install", "quantity": 4, "rate": 100, "unit": "hr", "taxable": true },
+          { "description": "Fixed discount", "isDiscount": true, "discountPercent": null, "rate": 50, "taxable": true }
+        ]
+      }
+    },
+    {
+      "name": "quote-background",
+      "kind": "quote",
+      "background": true,
+      "doc": {
+        "number": "QUO-0007",
+        "date": "2026-11-20",
+        "dueDate": "2026-12-20",
+        "currency": "USD",
+        "status": "sent",
+        "site": "Main office",
+        "notes": "Valid for 30 days. A 50% deposit is needed to book the work.",
+        "items": [
+          { "description": "Access control door kit", "quantity": 2, "rate": 489.5, "unit": "each", "serviceId": "svc-camera", "taxable": true },
+          { "description": "Programming and training", "quantity": 3, "rate": 75, "unit": "hr", "taxable": false }
+        ]
+      }
+    },
+    {
+      "name": "credit-note",
+      "kind": "credit",
+      "forInvoice": "INV-0042",
+      "background": false,
+      "doc": {
+        "number": "CN-0003",
+        "date": "2026-11-25",
+        "dueDate": "",
+        "currency": "USD",
+        "status": "",
+        "site": "",
+        "notes": "One camera returned unused",
+        "items": [
+          { "description": "4K dome camera with night vision, wall-mount bracket included", "quantity": 1, "rate": 249.99, "unit": "each", "taxable": true }
+        ]
+      }
+    }
+  ]
+}

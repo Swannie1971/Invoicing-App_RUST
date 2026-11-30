@@ -31,13 +31,19 @@ On first launch the app will offer to import an existing Invoicing App folder (i
 | `inv-infra` | SQLite, PDFs, email, files, backups, self-update. |
 | `inv-app` | The egui desktop app (package `dn-invoicing`, exe `DNInvoicing.exe`). |
 
+## Logo
+
+The DN Invoicing logo and app icon are drawn by `tools/logo/make_logo.py` (Python with Pillow). It
+writes the full logo for light and dark backgrounds and the square mark to `assets/brand/`, and the
+app icon to `crates/inv-app/assets/` (`logo.png`, and `logo.ico` with sizes 16-256).
+
 ## Rewrite progress
 
 | Phase | Scope | Status |
 |---|---|---|
 | 0 | Workspace, theme, sidebar, icon, Build and Run.cmd, an empty window | **done** |
 | 1 | `inv-core`: lines, tax, discounts, balances, numbering, deposits, credit rules, dates, recurring dates, checked against the original app's JavaScript | **done** |
-| 2 | PDF prototype compared with the original, then all documents | |
+| 2 | PDFs drawn like the original (PDFKit port): invoice, quote, credit note **done** and pixel-identical; statement and price check to do | in progress |
 | 3 | `inv-infra`: SQLite (same schema), import, uploads, backups, SMTP | |
 | 4 | Screens: clients, products, quotes, invoices, payments, credit notes, recurring, reports, business info, settings | |
 | 5 | Self-update, `release.ps1`, first release to devnode | |

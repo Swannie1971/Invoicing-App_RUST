@@ -1,4 +1,5 @@
 //! Everything that touches the outside world: SQLite, PDFs, email, files, backups and
-//! self-update. (Filled in from phase 2 on.)
+//! self-update.
 
 pub mod paths;
+pub mod pdf;

@@ -123,6 +123,13 @@ The full detail is in `HANDOVER-WEBSITE.md` sections 4–8. In short:
 3. **Desktop only.** No web API or web panel, so there is no `inv-api` crate.
 4. **Moving users across:** no special migration for anyone. The general "import an existing Invoicing App folder" feature stays, for anyone coming from the Bun app.
 
+## Deliberate differences from the reference
+
+Everything else copies the Bun app exactly. These were changed on purpose (agreed with Swannie):
+
+1. **No default logo on documents.** The Bun app prints the DevTest logo when a business hasn't uploaded one; DN Invoicing prints none, and the business name moves to the left edge.
+2. **App icon and branding:** DN Invoicing's own logo (`tools/logo/make_logo.py`, `assets/brand/`).
+
 ## How Swannie likes to work
 
 - **One change at a time:** implement, test, report plainly, then wait for the go-ahead before the next.

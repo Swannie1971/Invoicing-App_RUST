@@ -5,4 +5,11 @@ edition.workspace = true
 
 [dependencies]
 dirs = "7.0.0"
+image = { version = "0.25.10", default-features = false, features = ["png", "jpeg"] }
 inv-core = { path = "../inv-core" }
+miniz_oxide = "0.9.1"
+pdf-writer = "0.15.0"
+unicode-linebreak = "0.1.5"
+
+[dev-dependencies]
+serde_json = { version = "1.0.154", features = ["float_roundtrip"] }
