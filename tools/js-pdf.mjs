@@ -47,3 +47,26 @@ for (const c of sample.cases) {
   fs.copyFileSync(file, path.join(out, `${c.name}.reference.pdf`));
   console.log(`${c.name}.reference.pdf`);
 }
+
+// Statement and price check. They print today's date, so render both apps on the same day.
+const { StatementGenerator } = await load('src/services/StatementGenerator.js');
+const { PriceCheckGenerator } = await load('src/services/PriceCheckGenerator.js');
+const business = { ...sample.business, logo: '/uploads/logo.png', background: null };
+const st = sample.statement;
+const statementFile = await new StatementGenerator().generate(
+  { ...sample.client, id: 'c1' },
+  st.invoices.map(i => ({ ...i, invoiceNumber: i.number })),
+  st.payments.map(p => ({ ...p, paymentMethod: p.method })),
+  business,
+  st.creditNotes.map(n => ({ ...n, creditNumber: n.number }))
+);
+fs.copyFileSync(statementFile, path.join(out, 'statement.reference.pdf'));
+const backgroundStatement = await new StatementGenerator().generate(
+  { ...sample.client, id: 'c1', address: '' },
+  st.invoices.slice(0, 3).map(i => ({ ...i, invoiceNumber: i.number })),
+  [], { ...business, background: '/uploads/background.png' }, []
+);
+fs.copyFileSync(backgroundStatement, path.join(out, 'statement-background.reference.pdf'));
+const priceFile = await new PriceCheckGenerator().generate(sample.priceCheck, business);
+fs.copyFileSync(priceFile, path.join(out, 'price-check.reference.pdf'));
+console.log('statement.reference.pdf, statement-background.reference.pdf, price-check.reference.pdf');

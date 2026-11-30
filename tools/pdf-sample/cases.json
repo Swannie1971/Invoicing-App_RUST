@@ -1,7 +1,7 @@
 {
   "business": {
-    "name": "Sample Security & Networks",
-    "address": "120 Example Road\nSpringfield, IL 62704",
+    "name": "Sample Security Co",
+    "address": "120 Example Road, Springfield, IL",
     "email": "office@example.com",
     "phone": "(555) 010-2030",
     "payment_details": "Bank: Example Bank\nAccount name: Sample Security & Networks\nAccount number: 000123456789\nRouting: 011000015\nPlease use the invoice number as the reference.",
@@ -9,21 +9,28 @@
     "tax_name": "VAT",
     "date_format": "MM/DD/YYYY",
     "invoice_pictures": true,
-    "quote_pictures": true
+    "quote_pictures": true,
+    "currency": "USD"
   },
   "client": {
     "name": "Jordan Example",
     "company": "Example Holdings LLC",
     "email": "jordan@example.org",
-    "address": "77 Test Avenue, Suite 400\nRiverside, CA 92501"
+    "address": "77 Test Avenue, Riverside, CA 92501"
   },
-  "pictures": { "svc-camera": "camera.png", "svc-cable": "cable.png" },
+  "pictures": {
+    "svc-camera": "camera.png",
+    "svc-cable": "cable.png"
+  },
   "cases": [
     {
       "name": "invoice-background-overdue",
       "kind": "invoice",
       "background": true,
-      "payment": { "totalPaid": 500, "totalCredited": 0 },
+      "payment": {
+        "totalPaid": 500,
+        "totalCredited": 0
+      },
       "doc": {
         "number": "INV-0042",
         "date": "2026-10-01",
@@ -33,11 +40,41 @@
         "site": "Warehouse B - 14 Industrial Way\nLoading dock cameras",
         "notes": "Thank you for choosing us. Cameras carry a 2-year warranty; labour is guaranteed for 90 days.",
         "items": [
-          { "description": "4K dome camera with night vision, wall-mount bracket included", "quantity": 6, "rate": 249.99, "unit": "each", "serviceId": "svc-camera", "taxable": true },
-          { "description": "Cat6 outdoor cable run", "quantity": 120, "rate": 1.85, "unit": "ft", "serviceId": "svc-cable", "taxable": true },
-          { "description": "Installation labour", "quantity": 7.5, "rate": 85, "unit": "hr", "taxable": false },
-          { "description": "NVR configuration and remote viewing setup on up to three phones", "quantity": 1, "rate": 150, "taxable": true },
-          { "description": "Loyalty discount", "isDiscount": true, "discountPercent": 10, "taxable": true }
+          {
+            "description": "4K dome camera with night vision, wall-mount bracket included",
+            "quantity": 6,
+            "rate": 249.99,
+            "unit": "each",
+            "serviceId": "svc-camera",
+            "taxable": true
+          },
+          {
+            "description": "Cat6 outdoor cable run",
+            "quantity": 120,
+            "rate": 1.85,
+            "unit": "ft",
+            "serviceId": "svc-cable",
+            "taxable": true
+          },
+          {
+            "description": "Installation labour",
+            "quantity": 7.5,
+            "rate": 85,
+            "unit": "hr",
+            "taxable": false
+          },
+          {
+            "description": "NVR configuration and remote viewing setup on up to three phones",
+            "quantity": 1,
+            "rate": 150,
+            "taxable": true
+          },
+          {
+            "description": "Loyalty discount",
+            "isDiscount": true,
+            "discountPercent": 10,
+            "taxable": true
+          }
         ]
       }
     },
@@ -45,7 +82,10 @@
       "name": "invoice-plain-paid",
       "kind": "invoice",
       "background": false,
-      "payment": { "totalPaid": 1092.5, "totalCredited": 0 },
+      "payment": {
+        "totalPaid": 1092.5,
+        "totalCredited": 0
+      },
       "doc": {
         "number": "INV-0043",
         "date": "2026-11-02",
@@ -55,9 +95,26 @@
         "site": "",
         "notes": "",
         "items": [
-          { "description": "Network switch, 16-port PoE+", "quantity": 1, "rate": 600, "taxable": true },
-          { "description": "Rack install", "quantity": 4, "rate": 100, "unit": "hr", "taxable": true },
-          { "description": "Fixed discount", "isDiscount": true, "discountPercent": null, "rate": 50, "taxable": true }
+          {
+            "description": "Network switch, 16-port PoE+",
+            "quantity": 1,
+            "rate": 600,
+            "taxable": true
+          },
+          {
+            "description": "Rack install",
+            "quantity": 4,
+            "rate": 100,
+            "unit": "hr",
+            "taxable": true
+          },
+          {
+            "description": "Fixed discount",
+            "isDiscount": true,
+            "discountPercent": null,
+            "rate": 50,
+            "taxable": true
+          }
         ]
       }
     },
@@ -74,8 +131,21 @@
         "site": "Main office",
         "notes": "Valid for 30 days. A 50% deposit is needed to book the work.",
         "items": [
-          { "description": "Access control door kit", "quantity": 2, "rate": 489.5, "unit": "each", "serviceId": "svc-camera", "taxable": true },
-          { "description": "Programming and training", "quantity": 3, "rate": 75, "unit": "hr", "taxable": false }
+          {
+            "description": "Access control door kit",
+            "quantity": 2,
+            "rate": 489.5,
+            "unit": "each",
+            "serviceId": "svc-camera",
+            "taxable": true
+          },
+          {
+            "description": "Programming and training",
+            "quantity": 3,
+            "rate": 75,
+            "unit": "hr",
+            "taxable": false
+          }
         ]
       }
     },
@@ -93,9 +163,433 @@
         "site": "",
         "notes": "One camera returned unused",
         "items": [
-          { "description": "4K dome camera with night vision, wall-mount bracket included", "quantity": 1, "rate": 249.99, "unit": "each", "taxable": true }
+          {
+            "description": "4K dome camera with night vision, wall-mount bracket included",
+            "quantity": 1,
+            "rate": 249.99,
+            "unit": "each",
+            "taxable": true
+          }
         ]
       }
+    }
+  ],
+  "statement": {
+    "invoices": [
+      {
+        "id": "i1",
+        "number": "INV-0001",
+        "date": "2026-07-06",
+        "dueDate": "2026-07-28",
+        "status": "sent",
+        "total": 863.68,
+        "currency": "USD"
+      },
+      {
+        "id": "i2",
+        "number": "INV-0002",
+        "date": "2026-07-11",
+        "dueDate": "2026-07-28",
+        "status": "paid",
+        "total": 1035.47,
+        "currency": "USD"
+      },
+      {
+        "id": "i3",
+        "number": "INV-0003",
+        "date": "2026-07-16",
+        "dueDate": "2026-07-28",
+        "status": "paid",
+        "total": 255.3,
+        "currency": "USD"
+      },
+      {
+        "id": "i4",
+        "number": "INV-0004",
+        "date": "2026-08-21",
+        "dueDate": "2026-08-28",
+        "status": "paid",
+        "total": 964.97,
+        "currency": "USD"
+      },
+      {
+        "id": "i5",
+        "number": "INV-0005",
+        "date": "2026-08-26",
+        "dueDate": "2026-08-28",
+        "status": "paid",
+        "total": 2281.48,
+        "currency": "USD"
+      },
+      {
+        "id": "i6",
+        "number": "INV-0006",
+        "date": "2026-08-04",
+        "dueDate": "2026-08-28",
+        "status": "paid",
+        "total": 170.74,
+        "currency": "USD"
+      },
+      {
+        "id": "i7",
+        "number": "INV-0007",
+        "date": "2026-09-09",
+        "dueDate": "2026-09-28",
+        "status": "sent",
+        "total": 1091.98,
+        "currency": "USD"
+      },
+      {
+        "id": "i8",
+        "number": "INV-0008",
+        "date": "2026-09-14",
+        "dueDate": "2026-09-28",
+        "status": "paid",
+        "total": 299.53,
+        "currency": "USD"
+      },
+      {
+        "id": "i9",
+        "number": "INV-0009",
+        "date": "2026-09-19",
+        "dueDate": "2026-09-28",
+        "status": "paid",
+        "total": 223.05,
+        "currency": "USD"
+      },
+      {
+        "id": "i10",
+        "number": "INV-0010",
+        "date": "2026-10-24",
+        "dueDate": "2026-10-28",
+        "status": "paid",
+        "total": 2372.83,
+        "currency": "USD"
+      },
+      {
+        "id": "i11",
+        "number": "INV-0011",
+        "date": "2026-10-02",
+        "dueDate": "2026-10-28",
+        "status": "paid",
+        "total": 1476.59,
+        "currency": "USD"
+      },
+      {
+        "id": "i12",
+        "number": "INV-0012",
+        "date": "2026-10-07",
+        "dueDate": "2026-10-28",
+        "status": "sent",
+        "total": 200.01,
+        "currency": "USD"
+      },
+      {
+        "id": "i13",
+        "number": "INV-0013",
+        "date": "2026-11-12",
+        "dueDate": "2026-11-28",
+        "status": "sent",
+        "total": 192.73,
+        "currency": "USD"
+      },
+      {
+        "id": "i14",
+        "number": "INV-0014",
+        "date": "2026-11-17",
+        "dueDate": "2026-11-28",
+        "status": "sent",
+        "total": 780.85,
+        "currency": "USD"
+      }
+    ],
+    "payments": [
+      {
+        "invoiceId": "i2",
+        "invoiceNumber": "INV-0002",
+        "paymentDate": "2026-07-11",
+        "method": "check",
+        "reference": "",
+        "amount": 1035.47
+      },
+      {
+        "invoiceId": "i3",
+        "invoiceNumber": "INV-0003",
+        "paymentDate": "2026-07-16",
+        "method": "credit_card",
+        "reference": "TX111",
+        "amount": 255.3
+      },
+      {
+        "invoiceId": "i4",
+        "invoiceNumber": "INV-0004",
+        "paymentDate": "2026-08-21",
+        "method": "other",
+        "reference": "",
+        "amount": 964.97
+      },
+      {
+        "invoiceId": "i6",
+        "invoiceNumber": "INV-0006",
+        "paymentDate": "2026-08-04",
+        "method": "cash",
+        "reference": "TX222",
+        "amount": 170.74
+      },
+      {
+        "invoiceId": "i8",
+        "invoiceNumber": "INV-0008",
+        "paymentDate": "2026-09-14",
+        "method": "credit_card",
+        "reference": "",
+        "amount": 299.53
+      },
+      {
+        "invoiceId": "i9",
+        "invoiceNumber": "INV-0009",
+        "paymentDate": "2026-09-19",
+        "method": "other",
+        "reference": "TX333",
+        "amount": 223.05
+      },
+      {
+        "invoiceId": "i10",
+        "invoiceNumber": "INV-0010",
+        "paymentDate": "2026-10-24",
+        "method": "bank_transfer",
+        "reference": "",
+        "amount": 2372.83
+      },
+      {
+        "invoiceId": "i11",
+        "invoiceNumber": "INV-0011",
+        "paymentDate": "2026-10-02",
+        "method": "cash",
+        "reference": "",
+        "amount": 1476.59
+      },
+      {
+        "invoiceId": "i12",
+        "invoiceNumber": null,
+        "paymentDate": "2026-10-07",
+        "method": "bank_transfer",
+        "reference": "part",
+        "amount": 100.0
+      },
+      {
+        "invoiceId": "i14",
+        "invoiceNumber": null,
+        "paymentDate": "2026-11-17",
+        "method": "bank_transfer",
+        "reference": "part",
+        "amount": 390.43
+      },
+      {
+        "invoiceId": "draft",
+        "invoiceNumber": "INV-0099",
+        "paymentDate": "2026-08-01",
+        "method": "cash",
+        "reference": "",
+        "amount": 10
+      }
+    ],
+    "creditNotes": [
+      {
+        "invoiceId": "i5",
+        "number": "CN-0001",
+        "invoiceNumber": "INV-0005",
+        "date": "2026-08-26",
+        "total": 2281.48
+      },
+      {
+        "invoiceId": "i3",
+        "number": "CN-0002",
+        "invoiceNumber": null,
+        "date": "2026-09-30",
+        "total": 25.5
+      }
+    ]
+  },
+  "priceCheck": [
+    {
+      "name": "4K dome camera",
+      "description": "Supplier code SC-1000; check stock and lead time for orders over ten units",
+      "unit": "each",
+      "cost": 487.08
+    },
+    {
+      "name": "Bullet camera, 8MP",
+      "description": "",
+      "unit": "box",
+      "cost": 514.25
+    },
+    {
+      "name": "PoE switch 8-port",
+      "description": "",
+      "unit": "pack",
+      "cost": 504.67
+    },
+    {
+      "name": "PoE switch 16-port",
+      "description": "Supplier code SC-1021; check stock and lead time for orders over ten units",
+      "unit": "hr",
+      "cost": 614.12
+    },
+    {
+      "name": "Cat6 cable (305 m box)",
+      "description": "",
+      "unit": "m",
+      "cost": null
+    },
+    {
+      "name": "RJ45 connectors (100)",
+      "description": "",
+      "unit": "each",
+      "cost": 93.65
+    },
+    {
+      "name": "NVR 16-channel",
+      "description": "Supplier code SC-1042; check stock and lead time for orders over ten units",
+      "unit": "box",
+      "cost": 514.51
+    },
+    {
+      "name": "Hard drive 4 TB surveillance",
+      "description": "",
+      "unit": "pack",
+      "cost": 169.9
+    },
+    {
+      "name": "Wall-mount bracket",
+      "description": "",
+      "unit": "hr",
+      "cost": 88.59
+    },
+    {
+      "name": "Junction box",
+      "description": "Supplier code SC-1063; check stock and lead time for orders over ten units",
+      "unit": "m",
+      "cost": 641.19
+    },
+    {
+      "name": "Access control reader",
+      "description": "",
+      "unit": "each",
+      "cost": 508.37
+    },
+    {
+      "name": "Magnetic door lock",
+      "description": "",
+      "unit": "box",
+      "cost": 557.49
+    },
+    {
+      "name": "Exit button",
+      "description": "Supplier code SC-1084; check stock and lead time for orders over ten units",
+      "unit": "pack",
+      "cost": 447.28
+    },
+    {
+      "name": "Power supply 12V 5A",
+      "description": "",
+      "unit": "hr",
+      "cost": 479.02
+    },
+    {
+      "name": "UPS 1000VA",
+      "description": "",
+      "unit": "m",
+      "cost": 699.73
+    },
+    {
+      "name": "Patch panel 24-port",
+      "description": "Supplier code SC-1105; check stock and lead time for orders over ten units",
+      "unit": "each",
+      "cost": null
+    },
+    {
+      "name": "Rack 9U wall",
+      "description": "",
+      "unit": "box",
+      "cost": 419.58
+    },
+    {
+      "name": "Fibre media converter",
+      "description": "",
+      "unit": "pack",
+      "cost": 831.17
+    },
+    {
+      "name": "Outdoor enclosure IP66",
+      "description": "Supplier code SC-1126; check stock and lead time for orders over ten units",
+      "unit": "hr",
+      "cost": 326.06
+    },
+    {
+      "name": "Video doorbell",
+      "description": "",
+      "unit": "m",
+      "cost": 224.34
+    },
+    {
+      "name": "Intercom handset",
+      "description": "",
+      "unit": "each",
+      "cost": 162.61
+    },
+    {
+      "name": "Motion sensor",
+      "description": "Supplier code SC-1147; check stock and lead time for orders over ten units",
+      "unit": "box",
+      "cost": 702.07
+    },
+    {
+      "name": "Siren, outdoor",
+      "description": "",
+      "unit": "pack",
+      "cost": 74.59
+    },
+    {
+      "name": "Keypad",
+      "description": "",
+      "unit": "hr",
+      "cost": 270.92
+    },
+    {
+      "name": "Battery 12V 7Ah",
+      "description": "Supplier code SC-1168; check stock and lead time for orders over ten units",
+      "unit": "m",
+      "cost": 446.11
+    },
+    {
+      "name": "Conduit 20 mm (3 m)",
+      "description": "",
+      "unit": "each",
+      "cost": 309.78
+    },
+    {
+      "name": "Cable ties (100)",
+      "description": "",
+      "unit": "box",
+      "cost": null
+    },
+    {
+      "name": "Labour, standard hour",
+      "description": "Supplier code SC-1189; check stock and lead time for orders over ten units",
+      "unit": "pack",
+      "cost": 404.5
+    },
+    {
+      "name": "Labour, after hours",
+      "description": "",
+      "unit": "hr",
+      "cost": 548.45
+    },
+    {
+      "name": "Site survey",
+      "description": "",
+      "unit": "m",
+      "cost": 66.81
     }
   ]
 }

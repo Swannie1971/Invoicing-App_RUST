@@ -13,6 +13,7 @@ use super::afm::{Font, Metrics, encode};
 
 pub const PAGE_WIDTH: f64 = 612.0;
 pub const PAGE_HEIGHT: f64 = 792.0;
+/// PDFKit's default page margin (the invoice and statement use it; the price check uses 40).
 pub const MARGIN: f64 = 50.0;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
@@ -89,6 +90,10 @@ pub struct Document {
     opacities: Vec<f64>,
     /// Full-page background drawn on every page, behind everything.
     background: Option<ImageId>,
+    /// The page margin: where new pages start and where text wraps and breaks pages.
+    margin: f64,
+    /// The bottom margin, which a footer can set to 0 to write below it.
+    pub bottom_margin: f64,
 }
 
 impl Default for Document {
@@ -146,16 +151,23 @@ fn words(text: &str) -> Vec<Word<'_>> {
 
 impl Document {
     pub fn new() -> Self {
+        Self::with_margin(MARGIN)
+    }
+
+    /// PDFKit `new PDFDocument({ margin })`.
+    pub fn with_margin(margin: f64) -> Self {
         let mut doc = Self {
             pages: Vec::new(),
             current: 0,
-            x: MARGIN,
-            y: MARGIN,
+            x: margin,
+            y: margin,
             font: Font::Helvetica,
             font_size: 12.0,
             images: Vec::new(),
             opacities: Vec::new(),
             background: None,
+            margin,
+            bottom_margin: margin,
         };
         doc.add_page();
         doc
@@ -175,8 +187,8 @@ impl Document {
         self.pages.push(Page::default());
         self.current = self.pages.len() - 1;
         self.add(&format!("1 0 0 -1 0 {} cm", num(PAGE_HEIGHT)));
-        self.x = MARGIN;
-        self.y = MARGIN;
+        self.x = self.margin;
+        self.y = self.margin;
         self.draw_background();
     }
 
@@ -426,7 +438,7 @@ impl Document {
         self.y = y;
         let mut width = options.width;
         if options.line_break {
-            width = Some(width.unwrap_or(PAGE_WIDTH - self.x - MARGIN).max(0.0));
+            width = Some(width.unwrap_or(PAGE_WIDTH - self.x - self.margin).max(0.0));
         }
         match width {
             Some(w) if w != 0.0 => {
@@ -553,7 +565,7 @@ impl Document {
 
     fn draw_lines(&mut self, lines: Vec<(String, f64)>, width: f64, align: Align) {
         let start_x = self.x;
-        let max_y = PAGE_HEIGHT - MARGIN;
+        let max_y = PAGE_HEIGHT - self.bottom_margin;
         let lh = self.current_line_height(true);
         if self.y > max_y || self.y + lh > max_y {
             self.next_page();

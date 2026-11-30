@@ -1682,6 +1682,7 @@ dependencies = [
 name = "inv-infra"
 version = "0.1.0"
 dependencies = [
+ "chrono",
  "dirs",
  "image",
  "inv-core",

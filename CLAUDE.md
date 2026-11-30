@@ -11,7 +11,7 @@
   git branch -M main
   git remote add origin https://github.com/Swannie1971/Invoicing-App_RUST.git
   ```
-- **Status:** phase 1 done (`inv-core` rules, checked against the Bun app's JavaScript). Next is phase 2, the PDF prototype.
+- **Status:** phases 0-2 done (skeleton, `inv-core` rules, all five PDFs pixel-identical to the Bun app). Next is phase 3, `inv-infra` storage.
 
 It is a **free**, general invoicing app for any small business, downloadable from devnode. It is not built for any particular client.
 
@@ -110,7 +110,7 @@ The full detail is in `HANDOVER-WEBSITE.md` sections 4–8. In short:
 |---|---|
 | 0 | Workspace skeleton copied from 7D2D (crates, theme, Build and Run.cmd, .gitignore, README, icon), building and showing an empty window |
 | 1 | `inv-core`: lines, tax, discounts, balances, numbering, deposits, credit rules, dates, with unit tests checked against the JS behaviour |
-| 2 | **PDF prototype:** one invoice with background, logo, lines and totals, compared with the reference. Then choose the PDF approach (e.g. `printpdf` drawing like PDFKit, or `typst` templates) and do the other documents |
+| 2 | **PDFs:** done as a port of PDFKit's drawing on `pdf-writer` (`inv-infra/src/pdf/`). Check any layout change with `bun tools/js-pdf.mjs <dir>`, `cargo run -p inv-infra --example pdf_sample -- <dir>`, `python tools/compare-pdfs.py <dir> 0` (must stay at 0 pixels different) |
 | 3 | `inv-infra`: SQLite with the same schema and migrations, opening an existing `invoicing.db`, uploads, backups, SMTP (`lettre`) |
 | 4 | `inv-app` screens: clients, products, quotes, invoices, payments, credit notes, recurring, reports, business info, settings |
 | 5 | Self-update and `release.ps1`, first release to devnode |
@@ -129,6 +129,7 @@ Everything else copies the Bun app exactly. These were changed on purpose (agree
 
 1. **No default logo on documents.** The Bun app prints the DevTest logo when a business hasn't uploaded one; DN Invoicing prints none, and the business name moves to the left edge.
 2. **App icon and branding:** DN Invoicing's own logo (`tools/logo/make_logo.py`, `assets/brand/`).
+3. **No overlapping text in document headers.** The Bun app places the business name, address, email and phone (and the statement's client address) at fixed heights, so text that wraps overlaps the next line. DN Invoicing flows them: single-line details land exactly where the Bun app puts them; longer ones push the rest of the page down. (`pdf/common.rs` `add_header`, statement `add_client_info`, price check header.) The side-by-side PDF samples therefore use single-line details.
 
 ## How Swannie likes to work
 

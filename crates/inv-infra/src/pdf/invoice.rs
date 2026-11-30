@@ -4,46 +4,16 @@
 
 use std::collections::HashMap;
 
-use inv_core::dates::format_stored;
 use inv_core::lines::Line;
 use inv_core::money::{format_currency, round_cents};
 
 use super::afm::Font;
-use super::document::{Document, TextOptions};
+use super::common::{Base, Business, Client};
+use super::document::TextOptions;
 
 /// Lowest point content may reach; the footer sits below this.
 const CONTENT_BOTTOM: f64 = 695.0;
 const PICTURE_SIZE: f64 = 32.0;
-
-/// The business details printed on documents (Business Info).
-#[derive(Clone, Debug, Default)]
-pub struct Business {
-    pub name: String,
-    pub address: String,
-    pub email: String,
-    pub phone: String,
-    /// The uploaded logo's file contents; None = no logo (the business name moves left).
-    /// (The original app printed a default DevTest logo here; DN Invoicing prints none.)
-    pub logo: Option<Vec<u8>>,
-    /// The full-page background (letterhead) image's file contents.
-    pub background: Option<Vec<u8>>,
-    pub payment_details: String,
-    pub tax_enabled: bool,
-    /// What tax is called, e.g. "VAT" (blank = "VAT").
-    pub tax_name: String,
-    pub date_format: String,
-    /// Print product pictures beside lines on invoices / quotes.
-    pub invoice_pictures: bool,
-    pub quote_pictures: bool,
-}
-
-#[derive(Clone, Debug, Default)]
-pub struct Client {
-    pub name: String,
-    pub company: String,
-    pub email: String,
-    pub address: String,
-}
 
 /// The document's own figures (an invoice, or a quote or credit note in the same shape).
 #[derive(Clone, Debug, Default)]
@@ -140,30 +110,28 @@ pub fn render(kind: &Kind, data: &DocumentData, client: &Client, business: &Busi
             )
         }
     };
-    Generator::new(business).document(&data, client, &options, payment, pictures)
+    Generator { base: Base::new(business) }.document(&data, client, &options, payment, pictures)
 }
 
+/// The invoice layout, on top of the shared parts in `common` (header, border, payment box).
 struct Generator<'a> {
-    doc: Document,
-    business: &'a Business,
+    base: Base<'a>,
+}
+
+impl<'a> std::ops::Deref for Generator<'a> {
+    type Target = Base<'a>;
+    fn deref(&self) -> &Base<'a> {
+        &self.base
+    }
+}
+
+impl std::ops::DerefMut for Generator<'_> {
+    fn deref_mut(&mut self) -> &mut Self::Target {
+        &mut self.base
+    }
 }
 
 impl<'a> Generator<'a> {
-    fn new(business: &'a Business) -> Self {
-        let mut doc = Document::new();
-        // setupPageBackground: on every page, behind everything
-        if let Some(bytes) = &business.background {
-            if let Ok(image) = doc.open_image(bytes) {
-                doc.set_background(image);
-            }
-        }
-        Self { doc, business }
-    }
-
-    fn format_date(&self, value: &str) -> String {
-        format_stored(value, inv_core::dates::clean_date_format(Some(&self.business.date_format)))
-    }
-
     fn document(
         mut self,
         data: &DocumentData,
@@ -173,8 +141,8 @@ impl<'a> Generator<'a> {
         pictures: &HashMap<String, Vec<u8>>,
     ) -> Vec<u8> {
         self.add_page_border();
-        self.add_header();
-        let client_bottom = self.add_client_info(client, data, options);
+        let shift = self.add_header();
+        let client_bottom = self.add_client_info(client, data, options, shift);
 
         let pictures = if options.pictures { pictures.clone() } else { HashMap::new() };
         let y = self.add_items_table(data, 260.0_f64.max(client_bottom + 25.0), &pictures);
@@ -192,51 +160,16 @@ impl<'a> Generator<'a> {
 
         // How to pay: not on quotes, and not once the invoice is paid
         if options.show_payment_details && data.status != "paid" {
-            self.draw_payment_details(bottom + 25.0);
+            self.draw_payment_details(bottom + 25.0, CONTENT_BOTTOM);
         }
 
         self.add_footers();
-        self.doc.finish()
-    }
-
-    fn add_page_border(&mut self) {
-        // A background image brings its own design, so no border on top of it
-        if self.doc.has_background() {
-            return;
-        }
-        self.doc.rect(30.0, 30.0, 552.0, 732.0).stroke_color("#2c3e50").line_width(1.5).stroke();
-    }
-
-    fn new_page(&mut self) -> f64 {
-        self.doc.add_page();
-        self.add_page_border();
-        60.0
-    }
-
-    fn add_header(&mut self) {
-        // The uploaded logo, if any (no default logo, unlike the original app)
-        let has_logo = match self.business.logo.as_deref().map(|bytes| self.doc.open_image(bytes)) {
-            Some(Ok(image)) => {
-                self.doc.image_width(image, 50.0, 45.0, 80.0);
-                true
-            }
-            _ => false,
-        };
-        let text_x = if has_logo { 140.0 } else { 50.0 };
-        let b = self.business;
-        let name = if b.name.is_empty() { "Your Business Name" } else { b.name.as_str() };
-        let d = &mut self.doc;
-        d.font_size(16.0).font(Font::HelveticaBold).fill_color("#000000").text(name, text_x, 50.0, TextOptions::width(200.0));
-        d.font(Font::Helvetica).font_size(9.0).fill_color("#666666");
-        d.text(&b.address, text_x, 70.0, TextOptions::width(200.0));
-        d.text(&b.email, text_x, 83.0, TextOptions::width(200.0));
-        d.text(&b.phone, text_x, 96.0, TextOptions::width(200.0));
-
-        d.stroke_color("#e0e0e0").line_width(1.0).move_to(50.0, 125.0).line_to(550.0, 125.0).stroke();
+        self.base.doc.finish()
     }
 
     /// Returns the y below the client details.
-    fn add_client_info(&mut self, client: &Client, data: &DocumentData, options: &Options) -> f64 {
+    /// `shift`: how far the header grew (the client details move down by as much).
+    fn add_client_info(&mut self, client: &Client, data: &DocumentData, options: &Options, shift: f64) -> f64 {
         let date = self.format_date(&data.date);
         let second = options.second_value.clone().unwrap_or_else(|| self.format_date(&data.due_date));
         let d = &mut self.doc;
@@ -252,7 +185,7 @@ impl<'a> Generator<'a> {
         d.text(&date, box_left + 80.0, box_top + 15.0, TextOptions::default());
         d.text(&second, box_left + 80.0, box_top + 30.0, TextOptions::default());
 
-        let bill_to_top = 150.0;
+        let bill_to_top = 150.0 + shift;
         d.font_size(10.0).font(Font::HelveticaBold).fill_color("#2c3e50").text(options.client_heading, 50.0, bill_to_top, TextOptions::default());
         d.font(Font::Helvetica).font_size(10.0).fill_color("#000000").text(&client.name, 50.0, bill_to_top + 20.0, TextOptions::default());
 
@@ -449,27 +382,6 @@ impl<'a> Generator<'a> {
         let d = &mut self.doc;
         d.font_size(9.0).font(Font::HelveticaBold).fill_color("#2c3e50").text("NOTES", 50.0, start_y, TextOptions::default());
         d.font(Font::Helvetica).font_size(9.0).fill_color("#666666").text(notes, 50.0, start_y + 15.0, TextOptions::width(500.0));
-    }
-
-    /// The business's payment instructions in a shaded box (`drawPaymentDetails`).
-    fn draw_payment_details(&mut self, y: f64) {
-        let text = self.business.payment_details.trim().to_string();
-        if text.is_empty() {
-            return;
-        }
-        let (width, padding) = (500.0, 10.0);
-        self.doc.font(Font::Helvetica).font_size(9.0);
-        let text_height = self.doc.height_of_string(&text, width - padding * 2.0 - 4.0);
-        let box_height = padding + 14.0 + text_height + padding;
-        let mut y = y;
-        if y + box_height > CONTENT_BOTTOM {
-            y = self.new_page();
-        }
-        let d = &mut self.doc;
-        d.shade(50.0, y, width, box_height, "#f4f6f8");
-        d.rect(50.0, y, 4.0, box_height).fill("#2c3e50");
-        d.font_size(9.0).font(Font::HelveticaBold).fill_color("#2c3e50").text("PAYMENT DETAILS", 50.0 + padding + 4.0, y + padding, TextOptions::default());
-        d.font(Font::Helvetica).fill_color("#333333").text(&text, 50.0 + padding + 4.0, y + padding + 14.0, TextOptions::width(width - padding * 2.0 - 4.0));
     }
 
     /// Footer, plus page numbers when there's more than one page, on every page.

@@ -7,7 +7,10 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
 use inv_core::lines::{Line, auto_tax, normalise_items, subtotal};
-use inv_infra::pdf::invoice::{Business, Client, DocumentData, Kind, PaymentStatus, render};
+use inv_infra::pdf::common::{Business, Client};
+use inv_infra::pdf::invoice::{DocumentData, Kind, PaymentStatus, render};
+use inv_infra::pdf::price_check::{self, PriceItem};
+use inv_infra::pdf::statement::{self, StatementCreditNote, StatementInvoice, StatementPayment};
 use serde_json::Value;
 
 fn s(v: &Value) -> String {
@@ -52,6 +55,7 @@ fn main() {
             logo: Some(std::fs::read(dir.join("logo.png")).unwrap()),
             background: case["background"].as_bool().unwrap_or(false).then(|| std::fs::read(dir.join("background.png")).unwrap()),
             payment_details: s(&b["payment_details"]),
+            currency: s(&b["currency"]),
             tax_enabled: b["tax_enabled"].as_bool().unwrap_or(false),
             tax_name: s(&b["tax_name"]),
             date_format: s(&b["date_format"]),
@@ -90,4 +94,60 @@ fn main() {
         std::fs::write(out.join(&name), bytes).unwrap();
         println!("{name}");
     }
+
+    // Statement and price check (they print today's date)
+    let today = inv_core::dates::today();
+    let business = Business {
+        name: s(&b["name"]),
+        address: s(&b["address"]),
+        email: s(&b["email"]),
+        phone: s(&b["phone"]),
+        logo: Some(std::fs::read(dir.join("logo.png")).unwrap()),
+        payment_details: s(&b["payment_details"]),
+        currency: s(&b["currency"]),
+        date_format: s(&b["date_format"]),
+        ..Default::default()
+    };
+    let st = &sample["statement"];
+    let invoices: Vec<StatementInvoice> = st["invoices"].as_array().unwrap().iter().map(|i| StatementInvoice {
+        id: s(&i["id"]), number: s(&i["number"]), date: s(&i["date"]), due_date: s(&i["dueDate"]),
+        status: s(&i["status"]), total: i["total"].as_f64().unwrap(), currency: s(&i["currency"]),
+    }).collect();
+    let payments: Vec<StatementPayment> = st["payments"].as_array().unwrap().iter().map(|p| StatementPayment {
+        invoice_id: s(&p["invoiceId"]), invoice_number: p["invoiceNumber"].as_str().map(str::to_string),
+        payment_date: s(&p["paymentDate"]), method: s(&p["method"]), reference: s(&p["reference"]),
+        amount: p["amount"].as_f64().unwrap(),
+    }).collect();
+    let credits: Vec<StatementCreditNote> = st["creditNotes"].as_array().unwrap().iter().map(|n| StatementCreditNote {
+        invoice_id: s(&n["invoiceId"]), number: s(&n["number"]), invoice_number: n["invoiceNumber"].as_str().map(str::to_string),
+        date: s(&n["date"]), total: n["total"].as_f64().unwrap(),
+    }).collect();
+    std::fs::write(out.join("statement.rust.pdf"), statement::render(&client, &invoices, &payments, &credits, &business, today)).unwrap();
+    let plain = Client { address: String::new(), ..client.clone() };
+    let with_bg = Business { background: Some(std::fs::read(dir.join("background.png")).unwrap()), ..business.clone() };
+    std::fs::write(out.join("statement-background.rust.pdf"), statement::render(&plain, &invoices[..3], &[], &[], &with_bg, today)).unwrap();
+    let items: Vec<PriceItem> = sample["priceCheck"].as_array().unwrap().iter().map(|i| PriceItem {
+        name: s(&i["name"]), description: s(&i["description"]), unit: s(&i["unit"]), cost: i["cost"].as_f64(),
+    }).collect();
+    std::fs::write(out.join("price-check.rust.pdf"), price_check::render(&items, &business, today)).unwrap();
+    println!("statement.rust.pdf, statement-background.rust.pdf, price-check.rust.pdf");
+
+    // Long details (Rust only, checked by eye): a business name and addresses that wrap. The
+    // original let these overlap; DN Invoicing moves the lines below down instead.
+    let long_business = Business {
+        name: "Sample Security & Networks International".into(),
+        address: ["Unit 4, Example Business Park", "120 Example Road", "Springfield, IL 62704"].join("\n"),
+        ..business.clone()
+    };
+    let long_client = Client { address: ["77 Test Avenue, Suite 400", "Riverside, CA 92501"].join("\n"), ..client.clone() };
+    std::fs::write(out.join("long-statement.rust.pdf"), statement::render(&long_client, &invoices[..4], &[], &[], &long_business, today)).unwrap();
+    std::fs::write(out.join("long-price-check.rust.pdf"), price_check::render(&items[..5], &long_business, today)).unwrap();
+    let data = DocumentData {
+        number: "INV-0100".into(), date: "2026-11-30".into(), due_date: "2026-12-30".into(), currency: "USD".into(),
+        items: vec![Line::item("Camera", 2.0, 100.0)], subtotal: 200.0, tax: 30.0, total: 230.0,
+        status: "sent".into(), site: "Main office".into(), ..Default::default()
+    };
+    std::fs::write(out.join("long-invoice.rust.pdf"),
+        render(&Kind::Invoice { payment: None }, &data, &long_client, &long_business, &HashMap::new())).unwrap();
+    println!("long-statement.rust.pdf, long-price-check.rust.pdf, long-invoice.rust.pdf (no reference)");
 }
