@@ -1,0 +1,131 @@
+# DN Invoicing: notes for Claude
+
+## What this is
+
+**DN Invoicing** is a **Rust rewrite of the Invoicing App**, built as a standalone Windows desktop app in Swannie's **devnode** family (https://devnode.co.za), alongside Rust Command Deck and the 7 Days to Die Server Manager. It follows the family's look and habits: a native egui UI, one `.exe` with no installer, and self-updates from devnode with a SHA-256 check.
+
+- **This folder:** `C:\Users\swann\Documents\PVT\Devtest\Invoicing-App_RUST`
+- **Repo:** `Swannie1971/Invoicing-App_RUST`, **private**. Swannie creates it on GitHub. If this folder isn't a git repo yet, connect it with:
+  ```
+  git init
+  git branch -M main
+  git remote add origin https://github.com/Swannie1971/Invoicing-App_RUST.git
+  ```
+- **Status:** phase 0 done (skeleton builds and shows the window). Next is phase 1.
+
+It is a **free**, general invoicing app for any small business, downloadable from devnode. It is not built for one client. Chris (Manos Installations) stays on the web version built into his own website, which is a separate project and **not** part of this. If he ever wants to switch, he downloads DN Invoicing like anyone else. There is no special migration for him.
+
+It must work for any country: currency, with or without VAT/tax, and any of the four date formats (US users with `MM/DD/YYYY` and no VAT are a good test case).
+
+## The app being rewritten (the reference)
+
+- **Code:** `C:\Users\swann\Documents\PVT\Devtest\Invoice WebApp`, repo `Swannie1971/Invoicing-App` (private). It's Bun + Express + SQLite + PDFKit, with a plain-JS web frontend, compiled to `InvoicingApp.exe`. Latest release **v1.0.13**.
+- **Read first:**
+  - `Invoice WebApp\docs\HANDOVER-WEBSITE.md`: the complete feature list, data model, PDF layout rules, email rules and business rules. Written for a different port, but sections 2–8 describe exactly what this app must do. Ignore its "online" sections 9–10.
+  - `Invoice WebApp\README.md` and `Invoice WebApp\CLAUDE.md`.
+- **Where the behaviour lives:**
+  - `src/lineItems.js`: lines, discounts, per-line tax, units, cost
+  - `src/numbering.js`: numbering
+  - `src/overdue.js`: marking invoices overdue
+  - `src/utils/dates.js`: local dates and the four date formats
+  - `src/reports.js`: reports
+  - `src/services/*Generator.js`: PDFs
+  - `src/services/emailDrafts.js`: email wording and placeholders
+  - `src/database/sqlite-setup.js`: schema
+  - `src/server.js`: every rule the API enforces
+- **Don't confuse it with** `Swannie1971/InvoiceApp`: an older, abandoned C#/WPF version from Feb 2026. It's not the reference.
+- **Running the reference:** from `Invoice WebApp`, run `bun start` (http://localhost:3000). Its test database is `Invoice WebApp\data\invoicing.db`. Ask Swannie for the login if needed.
+
+## Family conventions (copy from the 7D2D Rust app)
+
+The closest model is `C:\Users\swann\Documents\PVT\Devtest\SH_7D2D_Manager_RUST` (repo `Swannie1971/SH_7D2D_Server_Manager_RUST`). Rust Command Deck (`RustCommandDeck_RUST`) is laid out the same way. **Copy their pieces and adapt them; don't invent new patterns.**
+
+- **Workspace:** root `Cargo.toml` with `resolver = "3"`, `edition = "2024"`, and one shared `[workspace.package] version`. The release profile is `lto = "thin"`, `codegen-units = 1`, `strip = true`.
+- **Crates** (7D2D uses `sdm-*`):
+  - `inv-core`: pure logic and rules, no I/O, unit-tested
+  - `inv-infra`: SQLite, PDFs, email, files, backups, self-update
+  - `inv-app`: the egui desktop app
+- **UI:** `eframe`/`egui` with the family theme, sidebar, cards and widgets. Start from `sdm-app/src/theme.rs`, `widgets.rs`, `app.rs` and the `views/` layout, including `app_update.rs`, `app_settings.rs` and `help.rs`. Dark-first.
+- **Exe and icon:** `inv-app/build.rs` embeds the icon and version info with `winresource`, like `sdm-app/build.rs`. The old app's icon is `Invoice WebApp\assets\app-icon.ico`.
+- **Build and Run.cmd:** refuses to build while the exe is running, then runs `cargo build --release -p <app package>` and starts it. On failure it prints *"BUILD FAILED - copy the red text above and send it to Claude."*
+- **.gitignore:** `/target`, `*.pdb`, `.idea/`, `.vscode/`, `*.db`, `*.db-journal`, `/dist/`, `/release.local.psd1`
+- **README:** a "Rewrite progress" table, like 7D2D's.
+
+## How releases and updates work (the family way)
+
+`release.ps1` (copied from 7D2D's and adapted) runs these steps, asking before each:
+
+0. **Bump the version.** It rewrites the first `version = "..."` in the root `Cargo.toml`, runs `cargo update --workspace --offline`, and optionally commits **only** the version files.
+1. **Build:** `cargo build --release -p <package>`, then copy the exe to `dist\<ExeName>-<ver>.exe`. It refuses while the app is running.
+2. **Publish to the update site over SSH:**
+   - Write `dist\latest.json` (no BOM): `{ version, url, size, sha256, notes, published }`.
+   - `mkdir -p` the remote folder, then `scp` **the exe first and `latest.json` last**, so the site never points at a missing file.
+   - Prune to the newest 5 exes.
+   - Read `latest.json` back from the public URL to confirm it's live.
+3. **Archive** the exe as a GitHub release (`gh release create vX.Y.Z --notes-file ...`) on the private repo.
+4. **Source sync:** commit and push `main`.
+
+How it all connects:
+- **SSH details** are asked once and kept in `release.local.psd1` (git-ignored, nothing secret): `PublicUrl`, `SshTarget`, `SshPort`, `RemoteDir`, `SshKey`. Copy 7D2D's file and change `PublicUrl` and `RemoteDir`. The key is the shared one, `%USERPROFILE%\.ssh\rcd_release` (cPanel SSH).
+- **The app side** is `sdm-infra/src/self_update.rs` plus `sdm-core/src/app_update.rs`. It reads `MANIFEST_URL` (**must equal `$publicUrl` + `latest.json` in release.ps1**), downloads to `<exe>.new`, checks the size and SHA-256, then runs a small batch script that waits for the app to exit, swaps the exe (rolling back on failure) and restarts it. Debug builds never self-update.
+- **Proposed update folder:** `https://devnode.co.za/dn-invoicing/app/` (remote `public_html/dn-invoicing/app`). Confirm this with Swannie before phase 5.
+- `release.ps1` **must stay ASCII-only.** Windows PowerShell 5.1 reads BOM-less files as ANSI. Native tools' output is shown through `Invoke-Tool`, so their normal stderr messages don't kill the script.
+- **Swannie runs releases.** Never run `release.ps1` steps 2–4, `git push` or `gh release` without asking.
+
+## Data: keep the existing database working
+
+- The reference app stores everything in **one SQLite file, `invoicing.db`**, plus an **`uploads\`** folder (logo, document background, product pictures, referenced in the db as `/uploads/<file>`).
+  - Installed exe: `<exe folder>\data\invoicing.db` and `<exe folder>\uploads\`
+  - Running from source: `data\` and `public\uploads\`
+- **Use the same schema** (`rusqlite`, bundled), so an existing `invoicing.db` opens as is. Port the additive migration step from `sqlite-setup.js`: create the tables if missing, add missing columns, never drop anything.
+- **Moving users across:** on first launch, offer to open or import an existing Invoicing App folder (its `data\invoicing.db` and `uploads\`), like 7D2D's first-launch import from the C# app. Never modify the old app's files.
+- **Where this app keeps its data:** `%APPDATA%\DN Invoicing\` (the family convention). Document it in the README.
+- **Storage formats:** money is REAL (round to cents in code), IDs are TEXT, dates are `YYYY-MM-DD` TEXT.
+
+## Behaviour that must match the reference exactly
+
+The full detail is in `HANDOVER-WEBSITE.md` sections 4–8. In short:
+
+- **Lines:** quantity × rate, with units. Discount lines are % or fixed, stored as negative amounts. Per-line tax ticks; with tax on, tax is `tax_rate`% of the ticked lines. Each line copies the service's `cost` (internal, used for profit). The server recalculates every line (`normaliseItems`).
+- **Numbering:** INV-/QUO-/CN- with a prefix and next number. Used numbers are skipped, never reused.
+- **Balances:** balance = total − payments − credits. An invoice becomes Paid automatically once covered, and reopens if a payment or credit is deleted. Sent invoices past their due date become Overdue.
+- **Quotes:** deposit invoices (% or amount), with tax split in proportion. The final invoice carries a "Less deposit" line, so deposit + final equal the quote to the cent. A quote can't be edited once a deposit exists.
+- **Credit notes:** "Full invoice" or "Part". Never more than is left to credit. They block editing or deleting their invoice, and deleting an emailed credit note shows a warning.
+- **Deletion rules:** an invoice with payments can't be deleted; a client with history is archived, not deleted.
+- **Dates:** **local time, never UTC.** Users may be anywhere, e.g. the US. Formats: `YYYY/MM/DD`, `MM/DD/YYYY`, `DD/MM/YYYY`, `MMM D, YYYY`.
+- **PDFs** (US Letter): invoice, quote, credit note, statement (with a running balance) and the supplier price check (no selling prices).
+  - The full-page **background** image goes on every page. With a background, the page border is left off and the grey boxes are drawn see-through.
+  - Logo, job/site, units, discount lines, "(no VAT)" marks, optional product pictures, PAID/OVERDUE/CREDITED stamps, and a payment details box.
+  - **Compare against the reference's PDFs side by side.**
+- **Email** (SMTP): invoice, quote, reminder, credit note and statement. Each is drafted from editable templates with `{placeholders}`, shown in an editable form, and sent with a fresh PDF. Emailing a draft invoice marks it Sent.
+- **Jobs:**
+  - overdue marking and optional auto-reminders: at start, then hourly
+  - recurring invoices: daily
+  - backups: daily, keep 14
+- **Other features:** reports (revenue, profit, outstanding with ageing), CSV exports, product export, and backups with restore.
+
+## Plan (riskiest first)
+
+| Phase | Scope |
+|---|---|
+| 0 | Workspace skeleton copied from 7D2D (crates, theme, Build and Run.cmd, .gitignore, README, icon), building and showing an empty window |
+| 1 | `inv-core`: lines, tax, discounts, balances, numbering, deposits, credit rules, dates, with unit tests checked against the JS behaviour |
+| 2 | **PDF prototype:** one invoice with background, logo, lines and totals, compared with the reference. Then choose the PDF approach (e.g. `printpdf` drawing like PDFKit, or `typst` templates) and do the other documents |
+| 3 | `inv-infra`: SQLite with the same schema and migrations, opening an existing `invoicing.db`, uploads, backups, SMTP (`lettre`) |
+| 4 | `inv-app` screens: clients, products, quotes, invoices, payments, credit notes, recurring, reports, business info, settings |
+| 5 | Self-update and `release.ps1`, first release to devnode |
+| 6 | Launch: devnode page and free download |
+
+## Decisions made
+
+1. **Name:** **DN Invoicing**. Exe `DNInvoicing.exe`, data folder `%APPDATA%\DN Invoicing\`. The repo keeps its name, `Invoicing-App_RUST`.
+2. **Free.** No licence keys and no Discord ordering, so skip RCD's licensing pieces.
+3. **Desktop only.** No web API or web panel, so there is no `inv-api` crate.
+4. **Chris stays on his website version.** There is no migration project for him. The general "import an existing Invoicing App folder" feature stays, for anyone coming from the Bun app.
+
+## How Swannie likes to work
+
+- **One change at a time:** implement, test, report plainly, then wait for the go-ahead before the next.
+- **Never touch real data.** Test against copies or fresh temp folders. Never send real email in tests; use a local mock SMTP server.
+- **Never commit:** data, `*.db`, `dist/`, `release.local.psd1`, or client files.
+- Explain things simply. Swannie isn't an accountant, and appreciates clear "what changed / how to use it" summaries.

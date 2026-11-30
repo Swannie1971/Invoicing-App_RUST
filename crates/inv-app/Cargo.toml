@@ -1,0 +1,21 @@
+[package]
+name = "dn-invoicing"
+version.workspace = true
+edition.workspace = true
+
+# The exe is DNInvoicing.exe (`cargo build -p dn-invoicing`).
+[[bin]]
+name = "DNInvoicing"
+path = "src/main.rs"
+
+[dependencies]
+eframe = "0.37.0"
+egui = "0.37.0"
+egui_extras = { version = "0.37.0", features = ["image"] }
+image = { version = "0.25.10", default-features = false, features = ["png"] }
+inv-core = { path = "../inv-core" }
+inv-infra = { path = "../inv-infra" }
+windows-sys = { version = "0.61.2", features = ["Win32_Foundation", "Win32_UI_HiDpi", "Win32_UI_WindowsAndMessaging"] }
+
+[build-dependencies]
+winresource = "0.1.34"

@@ -1,0 +1,44 @@
+# DN Invoicing
+
+A free invoicing app for small businesses: clients, products and services, quotes, invoices,
+payments, credit notes, recurring invoices, reports, PDFs and email. It runs as a single Windows
+`.exe` with no installer and updates itself from devnode.co.za.
+
+It is a Rust rewrite of the original Invoicing App (Bun + Express), part of the devnode family
+alongside Rust Command Deck and the 7 Days to Die Server Manager.
+
+## Building and running
+
+Double-click **`Build and Run.cmd`**. It builds the app (the first build takes a few minutes, later
+ones take seconds) and starts `target\release\DNInvoicing.exe`. Close the app before building again.
+
+By hand: `cargo build --release -p dn-invoicing`. Tests: `cargo test --workspace`.
+
+## Where the data lives
+
+Everything is kept in **`%APPDATA%\DN Invoicing\`**: the database (`invoicing.db`), the uploaded
+logo, document background and product pictures, and the backups. The exe itself holds no data, so
+it can be moved or replaced freely.
+
+On first launch the app will offer to import an existing Invoicing App folder (its
+`data\invoicing.db` and `uploads\`). The old app's files are only read, never changed.
+
+## Layout
+
+| Crate | What it holds |
+|---|---|
+| `inv-core` | The rules: lines, tax, discounts, balances, numbering, deposits, credit notes, dates. No I/O, unit-tested. |
+| `inv-infra` | SQLite, PDFs, email, files, backups, self-update. |
+| `inv-app` | The egui desktop app (package `dn-invoicing`, exe `DNInvoicing.exe`). |
+
+## Rewrite progress
+
+| Phase | Scope | Status |
+|---|---|---|
+| 0 | Workspace, theme, sidebar, icon, Build and Run.cmd, an empty window | **done** |
+| 1 | `inv-core`: lines, tax, discounts, balances, numbering, deposits, credit rules, dates, with tests | |
+| 2 | PDF prototype compared with the original, then all documents | |
+| 3 | `inv-infra`: SQLite (same schema), import, uploads, backups, SMTP | |
+| 4 | Screens: clients, products, quotes, invoices, payments, credit notes, recurring, reports, business info, settings | |
+| 5 | Self-update, `release.ps1`, first release to devnode | |
+| 6 | Launch: devnode page and free download | |

@@ -1,0 +1,8 @@
+[package]
+name = "inv-infra"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+dirs = "7.0.0"
+inv-core = { path = "../inv-core" }

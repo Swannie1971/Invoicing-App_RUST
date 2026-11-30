@@ -1,0 +1,6 @@
+[package]
+name = "inv-core"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]

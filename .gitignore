@@ -1,0 +1,11 @@
+/target
+*.pdb
+.idea/
+.vscode/
+*.db
+*.db-journal
+
+# release output
+/dist/
+# SSH login for the update site (release.ps1)
+/release.local.psd1
