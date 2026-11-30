@@ -16,9 +16,14 @@ By hand: `cargo build --release -p dn-invoicing`. Tests: `cargo test --workspace
 
 ## Where the data lives
 
-Everything is kept in **`%APPDATA%\DN Invoicing\`**: the database (`invoicing.db`), the uploaded
-logo, document background and product pictures, and the backups. The exe itself holds no data, so
-it can be moved or replaced freely.
+Everything is kept in **`%APPDATA%\DN Invoicing\`**: the database and the uploaded logo, document
+background and product pictures, and the backups. The exe itself holds no data, so it can be moved
+or replaced freely.
+
+The database (`invoicing.dninv`) is **encrypted**. It opens only with the login's password or with
+the recovery key shown when the login is created. Keep the recovery key somewhere safe: without the
+password or the recovery key the data can't be opened by anyone, including us. Inside, it's the same
+SQLite database as the original Invoicing App's.
 
 On first launch the app will offer to import an existing Invoicing App folder (its
 `data\invoicing.db` and `uploads\`). The old app's files are only read, never changed.
@@ -44,7 +49,7 @@ app icon to `crates/inv-app/assets/` (`logo.png`, and `logo.ico` with sizes 16-2
 | 0 | Workspace, theme, sidebar, icon, Build and Run.cmd, an empty window | **done** |
 | 1 | `inv-core`: lines, tax, discounts, balances, numbering, deposits, credit rules, dates, recurring dates, checked against the original app's JavaScript | **done** |
 | 2 | PDFs: a Rust port of the original's PDFKit drawing. Invoice, quote, credit note, statement and price check, all pixel-identical to the original | **done** |
-| 3 | `inv-infra`: SQLite (same schema), import, uploads, backups, SMTP | |
+| 3 | `inv-infra`: SQLite with the same schema (**3a done**: tables, upgrade step, encrypted database with login and recovery key, import of an old `invoicing.db`), records, uploads, backups, SMTP | in progress |
 | 4 | Screens: clients, products, quotes, invoices, payments, credit notes, recurring, reports, business info, settings | |
 | 5 | Self-update, `release.ps1`, first release to devnode | |
 | 6 | Launch: devnode page and free download | |

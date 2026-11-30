@@ -1,0 +1,1299 @@
+{
+ "schema": {
+  "business_info": [
+   {
+    "name": "id",
+    "type": "INTEGER",
+    "notnull": 0,
+    "default": null,
+    "pk": 1
+   },
+   {
+    "name": "name",
+    "type": "TEXT",
+    "notnull": 1,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "address",
+    "type": "TEXT",
+    "notnull": 0,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "email",
+    "type": "TEXT",
+    "notnull": 0,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "phone",
+    "type": "TEXT",
+    "notnull": 0,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "logo",
+    "type": "TEXT",
+    "notnull": 0,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "smtp_host",
+    "type": "TEXT",
+    "notnull": 0,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "smtp_port",
+    "type": "TEXT",
+    "notnull": 0,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "smtp_secure",
+    "type": "TEXT",
+    "notnull": 0,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "smtp_user",
+    "type": "TEXT",
+    "notnull": 0,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "smtp_password",
+    "type": "TEXT",
+    "notnull": 0,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "smtp_from",
+    "type": "TEXT",
+    "notnull": 0,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "tax_enabled",
+    "type": "INTEGER",
+    "notnull": 0,
+    "default": "0",
+    "pk": 0
+   },
+   {
+    "name": "tax_rate",
+    "type": "REAL",
+    "notnull": 0,
+    "default": "0",
+    "pk": 0
+   },
+   {
+    "name": "tax_name",
+    "type": "TEXT",
+    "notnull": 0,
+    "default": "\"VAT\"",
+    "pk": 0
+   },
+   {
+    "name": "currency",
+    "type": "TEXT",
+    "notnull": 0,
+    "default": "'ZAR'",
+    "pk": 0
+   },
+   {
+    "name": "payment_details",
+    "type": "TEXT",
+    "notnull": 0,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "invoice_prefix",
+    "type": "TEXT",
+    "notnull": 0,
+    "default": "'INV-'",
+    "pk": 0
+   },
+   {
+    "name": "invoice_next_number",
+    "type": "INTEGER",
+    "notnull": 0,
+    "default": "1",
+    "pk": 0
+   },
+   {
+    "name": "quote_prefix",
+    "type": "TEXT",
+    "notnull": 0,
+    "default": "'QUO-'",
+    "pk": 0
+   },
+   {
+    "name": "quote_next_number",
+    "type": "INTEGER",
+    "notnull": 0,
+    "default": "1",
+    "pk": 0
+   },
+   {
+    "name": "credit_prefix",
+    "type": "TEXT",
+    "notnull": 0,
+    "default": "'CN-'",
+    "pk": 0
+   },
+   {
+    "name": "credit_next_number",
+    "type": "INTEGER",
+    "notnull": 0,
+    "default": "1",
+    "pk": 0
+   },
+   {
+    "name": "background",
+    "type": "TEXT",
+    "notnull": 0,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "payment_terms_days",
+    "type": "INTEGER",
+    "notnull": 0,
+    "default": "30",
+    "pk": 0
+   },
+   {
+    "name": "date_format",
+    "type": "TEXT",
+    "notnull": 0,
+    "default": "'YYYY/MM/DD'",
+    "pk": 0
+   },
+   {
+    "name": "quote_valid_days",
+    "type": "INTEGER",
+    "notnull": 0,
+    "default": "30",
+    "pk": 0
+   },
+   {
+    "name": "default_invoice_notes",
+    "type": "TEXT",
+    "notnull": 0,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "default_quote_notes",
+    "type": "TEXT",
+    "notnull": 0,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "email_templates",
+    "type": "TEXT",
+    "notnull": 0,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "reminders_enabled",
+    "type": "INTEGER",
+    "notnull": 0,
+    "default": "0",
+    "pk": 0
+   },
+   {
+    "name": "reminder_interval_days",
+    "type": "INTEGER",
+    "notnull": 0,
+    "default": "7",
+    "pk": 0
+   },
+   {
+    "name": "reminder_max",
+    "type": "INTEGER",
+    "notnull": 0,
+    "default": "3",
+    "pk": 0
+   },
+   {
+    "name": "quote_pictures",
+    "type": "INTEGER",
+    "notnull": 0,
+    "default": "0",
+    "pk": 0
+   },
+   {
+    "name": "invoice_pictures",
+    "type": "INTEGER",
+    "notnull": 0,
+    "default": "0",
+    "pk": 0
+   }
+  ],
+  "clients": [
+   {
+    "name": "id",
+    "type": "TEXT",
+    "notnull": 0,
+    "default": null,
+    "pk": 1
+   },
+   {
+    "name": "name",
+    "type": "TEXT",
+    "notnull": 1,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "email",
+    "type": "TEXT",
+    "notnull": 1,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "company",
+    "type": "TEXT",
+    "notnull": 0,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "address",
+    "type": "TEXT",
+    "notnull": 0,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "phone",
+    "type": "TEXT",
+    "notnull": 0,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "created_at",
+    "type": "DATETIME",
+    "notnull": 0,
+    "default": "CURRENT_TIMESTAMP",
+    "pk": 0
+   },
+   {
+    "name": "archived",
+    "type": "INTEGER",
+    "notnull": 0,
+    "default": "0",
+    "pk": 0
+   }
+  ],
+  "credit_note_items": [
+   {
+    "name": "id",
+    "type": "TEXT",
+    "notnull": 0,
+    "default": null,
+    "pk": 1
+   },
+   {
+    "name": "credit_note_id",
+    "type": "TEXT",
+    "notnull": 1,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "description",
+    "type": "TEXT",
+    "notnull": 1,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "quantity",
+    "type": "REAL",
+    "notnull": 1,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "rate",
+    "type": "REAL",
+    "notnull": 1,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "amount",
+    "type": "REAL",
+    "notnull": 1,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "service_id",
+    "type": "TEXT",
+    "notnull": 0,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "taxable",
+    "type": "INTEGER",
+    "notnull": 0,
+    "default": "1",
+    "pk": 0
+   },
+   {
+    "name": "is_discount",
+    "type": "INTEGER",
+    "notnull": 0,
+    "default": "0",
+    "pk": 0
+   },
+   {
+    "name": "discount_percent",
+    "type": "REAL",
+    "notnull": 0,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "unit",
+    "type": "TEXT",
+    "notnull": 0,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "cost",
+    "type": "REAL",
+    "notnull": 0,
+    "default": null,
+    "pk": 0
+   }
+  ],
+  "credit_notes": [
+   {
+    "name": "id",
+    "type": "TEXT",
+    "notnull": 0,
+    "default": null,
+    "pk": 1
+   },
+   {
+    "name": "client_id",
+    "type": "TEXT",
+    "notnull": 1,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "invoice_id",
+    "type": "TEXT",
+    "notnull": 1,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "credit_number",
+    "type": "TEXT",
+    "notnull": 1,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "date",
+    "type": "TEXT",
+    "notnull": 1,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "reason",
+    "type": "TEXT",
+    "notnull": 0,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "subtotal",
+    "type": "REAL",
+    "notnull": 1,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "tax",
+    "type": "REAL",
+    "notnull": 0,
+    "default": "0",
+    "pk": 0
+   },
+   {
+    "name": "total",
+    "type": "REAL",
+    "notnull": 1,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "currency",
+    "type": "TEXT",
+    "notnull": 0,
+    "default": "'ZAR'",
+    "pk": 0
+   },
+   {
+    "name": "emailed_at",
+    "type": "TEXT",
+    "notnull": 0,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "created_at",
+    "type": "DATETIME",
+    "notnull": 0,
+    "default": "CURRENT_TIMESTAMP",
+    "pk": 0
+   }
+  ],
+  "invoice_items": [
+   {
+    "name": "id",
+    "type": "TEXT",
+    "notnull": 0,
+    "default": null,
+    "pk": 1
+   },
+   {
+    "name": "invoice_id",
+    "type": "TEXT",
+    "notnull": 1,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "description",
+    "type": "TEXT",
+    "notnull": 1,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "quantity",
+    "type": "REAL",
+    "notnull": 1,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "rate",
+    "type": "REAL",
+    "notnull": 1,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "amount",
+    "type": "REAL",
+    "notnull": 1,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "service_id",
+    "type": "TEXT",
+    "notnull": 0,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "taxable",
+    "type": "INTEGER",
+    "notnull": 0,
+    "default": "1",
+    "pk": 0
+   },
+   {
+    "name": "is_discount",
+    "type": "INTEGER",
+    "notnull": 0,
+    "default": "0",
+    "pk": 0
+   },
+   {
+    "name": "discount_percent",
+    "type": "REAL",
+    "notnull": 0,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "unit",
+    "type": "TEXT",
+    "notnull": 0,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "cost",
+    "type": "REAL",
+    "notnull": 0,
+    "default": null,
+    "pk": 0
+   }
+  ],
+  "invoices": [
+   {
+    "name": "id",
+    "type": "TEXT",
+    "notnull": 0,
+    "default": null,
+    "pk": 1
+   },
+   {
+    "name": "client_id",
+    "type": "TEXT",
+    "notnull": 1,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "invoice_number",
+    "type": "TEXT",
+    "notnull": 1,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "date",
+    "type": "TEXT",
+    "notnull": 1,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "due_date",
+    "type": "TEXT",
+    "notnull": 1,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "status",
+    "type": "TEXT",
+    "notnull": 0,
+    "default": "'draft'",
+    "pk": 0
+   },
+   {
+    "name": "subtotal",
+    "type": "REAL",
+    "notnull": 1,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "tax",
+    "type": "REAL",
+    "notnull": 0,
+    "default": "0",
+    "pk": 0
+   },
+   {
+    "name": "total",
+    "type": "REAL",
+    "notnull": 1,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "currency",
+    "type": "TEXT",
+    "notnull": 0,
+    "default": "'ZAR'",
+    "pk": 0
+   },
+   {
+    "name": "notes",
+    "type": "TEXT",
+    "notnull": 0,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "created_at",
+    "type": "DATETIME",
+    "notnull": 0,
+    "default": "CURRENT_TIMESTAMP",
+    "pk": 0
+   },
+   {
+    "name": "recurring_invoice_id",
+    "type": "TEXT",
+    "notnull": 0,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "last_reminder_at",
+    "type": "TEXT",
+    "notnull": 0,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "reminder_count",
+    "type": "INTEGER",
+    "notnull": 0,
+    "default": "0",
+    "pk": 0
+   },
+   {
+    "name": "emailed_at",
+    "type": "TEXT",
+    "notnull": 0,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "site",
+    "type": "TEXT",
+    "notnull": 0,
+    "default": null,
+    "pk": 0
+   }
+  ],
+  "payments": [
+   {
+    "name": "id",
+    "type": "TEXT",
+    "notnull": 0,
+    "default": null,
+    "pk": 1
+   },
+   {
+    "name": "invoice_id",
+    "type": "TEXT",
+    "notnull": 1,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "client_id",
+    "type": "TEXT",
+    "notnull": 1,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "amount",
+    "type": "REAL",
+    "notnull": 1,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "payment_date",
+    "type": "TEXT",
+    "notnull": 1,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "payment_method",
+    "type": "TEXT",
+    "notnull": 0,
+    "default": "'bank_transfer'",
+    "pk": 0
+   },
+   {
+    "name": "reference",
+    "type": "TEXT",
+    "notnull": 0,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "notes",
+    "type": "TEXT",
+    "notnull": 0,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "created_at",
+    "type": "DATETIME",
+    "notnull": 0,
+    "default": "CURRENT_TIMESTAMP",
+    "pk": 0
+   }
+  ],
+  "quote_items": [
+   {
+    "name": "id",
+    "type": "TEXT",
+    "notnull": 0,
+    "default": null,
+    "pk": 1
+   },
+   {
+    "name": "quote_id",
+    "type": "TEXT",
+    "notnull": 1,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "description",
+    "type": "TEXT",
+    "notnull": 1,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "quantity",
+    "type": "REAL",
+    "notnull": 1,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "rate",
+    "type": "REAL",
+    "notnull": 1,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "amount",
+    "type": "REAL",
+    "notnull": 1,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "service_id",
+    "type": "TEXT",
+    "notnull": 0,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "taxable",
+    "type": "INTEGER",
+    "notnull": 0,
+    "default": "1",
+    "pk": 0
+   },
+   {
+    "name": "is_discount",
+    "type": "INTEGER",
+    "notnull": 0,
+    "default": "0",
+    "pk": 0
+   },
+   {
+    "name": "discount_percent",
+    "type": "REAL",
+    "notnull": 0,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "unit",
+    "type": "TEXT",
+    "notnull": 0,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "cost",
+    "type": "REAL",
+    "notnull": 0,
+    "default": null,
+    "pk": 0
+   }
+  ],
+  "quotes": [
+   {
+    "name": "id",
+    "type": "TEXT",
+    "notnull": 0,
+    "default": null,
+    "pk": 1
+   },
+   {
+    "name": "client_id",
+    "type": "TEXT",
+    "notnull": 1,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "quote_number",
+    "type": "TEXT",
+    "notnull": 1,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "date",
+    "type": "TEXT",
+    "notnull": 1,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "valid_until",
+    "type": "TEXT",
+    "notnull": 1,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "status",
+    "type": "TEXT",
+    "notnull": 0,
+    "default": "'draft'",
+    "pk": 0
+   },
+   {
+    "name": "subtotal",
+    "type": "REAL",
+    "notnull": 1,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "tax",
+    "type": "REAL",
+    "notnull": 0,
+    "default": "0",
+    "pk": 0
+   },
+   {
+    "name": "total",
+    "type": "REAL",
+    "notnull": 1,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "currency",
+    "type": "TEXT",
+    "notnull": 0,
+    "default": "'ZAR'",
+    "pk": 0
+   },
+   {
+    "name": "notes",
+    "type": "TEXT",
+    "notnull": 0,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "converted_invoice_id",
+    "type": "TEXT",
+    "notnull": 0,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "created_at",
+    "type": "DATETIME",
+    "notnull": 0,
+    "default": "CURRENT_TIMESTAMP",
+    "pk": 0
+   },
+   {
+    "name": "site",
+    "type": "TEXT",
+    "notnull": 0,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "deposit_invoice_id",
+    "type": "TEXT",
+    "notnull": 0,
+    "default": null,
+    "pk": 0
+   }
+  ],
+  "recurring_invoice_items": [
+   {
+    "name": "id",
+    "type": "TEXT",
+    "notnull": 0,
+    "default": null,
+    "pk": 1
+   },
+   {
+    "name": "recurring_invoice_id",
+    "type": "TEXT",
+    "notnull": 1,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "description",
+    "type": "TEXT",
+    "notnull": 1,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "quantity",
+    "type": "REAL",
+    "notnull": 1,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "rate",
+    "type": "REAL",
+    "notnull": 1,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "amount",
+    "type": "REAL",
+    "notnull": 1,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "service_id",
+    "type": "TEXT",
+    "notnull": 0,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "taxable",
+    "type": "INTEGER",
+    "notnull": 0,
+    "default": "1",
+    "pk": 0
+   },
+   {
+    "name": "is_discount",
+    "type": "INTEGER",
+    "notnull": 0,
+    "default": "0",
+    "pk": 0
+   },
+   {
+    "name": "discount_percent",
+    "type": "REAL",
+    "notnull": 0,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "unit",
+    "type": "TEXT",
+    "notnull": 0,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "cost",
+    "type": "REAL",
+    "notnull": 0,
+    "default": null,
+    "pk": 0
+   }
+  ],
+  "recurring_invoices": [
+   {
+    "name": "id",
+    "type": "TEXT",
+    "notnull": 0,
+    "default": null,
+    "pk": 1
+   },
+   {
+    "name": "client_id",
+    "type": "TEXT",
+    "notnull": 1,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "frequency",
+    "type": "TEXT",
+    "notnull": 1,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "interval_count",
+    "type": "INTEGER",
+    "notnull": 0,
+    "default": "1",
+    "pk": 0
+   },
+   {
+    "name": "start_date",
+    "type": "TEXT",
+    "notnull": 1,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "end_date",
+    "type": "TEXT",
+    "notnull": 0,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "next_invoice_date",
+    "type": "TEXT",
+    "notnull": 1,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "last_generated_date",
+    "type": "TEXT",
+    "notnull": 0,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "due_days",
+    "type": "INTEGER",
+    "notnull": 0,
+    "default": "30",
+    "pk": 0
+   },
+   {
+    "name": "is_active",
+    "type": "INTEGER",
+    "notnull": 0,
+    "default": "1",
+    "pk": 0
+   },
+   {
+    "name": "auto_send",
+    "type": "INTEGER",
+    "notnull": 0,
+    "default": "0",
+    "pk": 0
+   },
+   {
+    "name": "subtotal",
+    "type": "REAL",
+    "notnull": 1,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "tax",
+    "type": "REAL",
+    "notnull": 0,
+    "default": "0",
+    "pk": 0
+   },
+   {
+    "name": "total",
+    "type": "REAL",
+    "notnull": 1,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "currency",
+    "type": "TEXT",
+    "notnull": 0,
+    "default": "'ZAR'",
+    "pk": 0
+   },
+   {
+    "name": "notes",
+    "type": "TEXT",
+    "notnull": 0,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "created_at",
+    "type": "DATETIME",
+    "notnull": 0,
+    "default": "CURRENT_TIMESTAMP",
+    "pk": 0
+   },
+   {
+    "name": "site",
+    "type": "TEXT",
+    "notnull": 0,
+    "default": null,
+    "pk": 0
+   }
+  ],
+  "services": [
+   {
+    "name": "id",
+    "type": "TEXT",
+    "notnull": 0,
+    "default": null,
+    "pk": 1
+   },
+   {
+    "name": "name",
+    "type": "TEXT",
+    "notnull": 1,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "description",
+    "type": "TEXT",
+    "notnull": 0,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "rate",
+    "type": "REAL",
+    "notnull": 1,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "currency",
+    "type": "TEXT",
+    "notnull": 0,
+    "default": "'ZAR'",
+    "pk": 0
+   },
+   {
+    "name": "created_at",
+    "type": "DATETIME",
+    "notnull": 0,
+    "default": "CURRENT_TIMESTAMP",
+    "pk": 0
+   },
+   {
+    "name": "unit",
+    "type": "TEXT",
+    "notnull": 0,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "cost",
+    "type": "REAL",
+    "notnull": 0,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "image",
+    "type": "TEXT",
+    "notnull": 0,
+    "default": null,
+    "pk": 0
+   }
+  ],
+  "users": [
+   {
+    "name": "id",
+    "type": "INTEGER",
+    "notnull": 0,
+    "default": null,
+    "pk": 1
+   },
+   {
+    "name": "username",
+    "type": "TEXT",
+    "notnull": 1,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "password_hash",
+    "type": "TEXT",
+    "notnull": 1,
+    "default": null,
+    "pk": 0
+   },
+   {
+    "name": "created_at",
+    "type": "DATETIME",
+    "notnull": 0,
+    "default": "CURRENT_TIMESTAMP",
+    "pk": 0
+   },
+   {
+    "name": "theme",
+    "type": "TEXT",
+    "notnull": 0,
+    "default": "'dark'",
+    "pk": 0
+   }
+  ]
+ },
+ "business": {
+  "id": 1,
+  "name": "Your Business Name",
+  "address": "123 Business Street, City, Country",
+  "email": "contact@yourbusiness.com",
+  "phone": "(555) 555-5555",
+  "logo": null,
+  "smtp_host": null,
+  "smtp_port": null,
+  "smtp_secure": null,
+  "smtp_user": null,
+  "smtp_password": null,
+  "smtp_from": null,
+  "tax_enabled": 0,
+  "tax_rate": 0,
+  "tax_name": "VAT",
+  "currency": "ZAR",
+  "payment_details": null,
+  "invoice_prefix": "INV-",
+  "invoice_next_number": 1,
+  "quote_prefix": "QUO-",
+  "quote_next_number": 1,
+  "credit_prefix": "CN-",
+  "credit_next_number": 1,
+  "background": null,
+  "payment_terms_days": 30,
+  "date_format": "YYYY/MM/DD",
+  "quote_valid_days": 30,
+  "default_invoice_notes": null,
+  "default_quote_notes": null,
+  "email_templates": null,
+  "reminders_enabled": 0,
+  "reminder_interval_days": 7,
+  "reminder_max": 3,
+  "quote_pictures": 0,
+  "invoice_pictures": 0
+ }
+}

@@ -79,7 +79,7 @@ How it all connects:
   - Running from source: `data\` and `public\uploads\`
 - **Use the same schema** (`rusqlite`, bundled), so an existing `invoicing.db` opens as is. Port the additive migration step from `sqlite-setup.js`: create the tables if missing, add missing columns, never drop anything.
 - **Moving users across:** on first launch, offer to open or import an existing Invoicing App folder (its `data\invoicing.db` and `uploads\`), like 7D2D's first-launch import from the C# app. Never modify the old app's files.
-- **Where this app keeps its data:** `%APPDATA%\DN Invoicing\` (the family convention). Document it in the README.
+- **Where this app keeps its data:** `%APPDATA%\DN Invoicing\` (the family convention): `invoicing.dninv` (encrypted, see decision 4 under "Deliberate differences") and `uploads\`.
 - **Storage formats:** money is REAL (round to cents in code), IDs are TEXT, dates are `YYYY-MM-DD` TEXT.
 
 ## Behaviour that must match the reference exactly
@@ -129,6 +129,7 @@ Everything else copies the Bun app exactly. These were changed on purpose (agree
 
 1. **No default logo on documents.** The Bun app prints the DevTest logo when a business hasn't uploaded one; DN Invoicing prints none, and the business name moves to the left edge.
 2. **App icon and branding:** DN Invoicing's own logo (`tools/logo/make_logo.py`, `assets/brand/`).
+4. **Login and an encrypted database** (the app holds sensitive details). The database is not a plain `invoicing.db` any more: it's `invoicing.dninv`, the same SQLite schema encrypted with XChaCha20-Poly1305 (`inv-infra/src/db/vault.rs`). The data key is wrapped by the login password and by a recovery key (Argon2id), both in the file's header. While unlocked, the database lives in memory; `Database::save` writes it back atomically after every change. No default `admin`/`admin123`: the first launch creates the login and shows the recovery key once. The Bun app's `users` table is kept but not used. Importing an old `invoicing.db` reads it read-only and makes an encrypted copy. Auto-lock after 15 minutes idle by default (changeable in Settings). SQLCipher was tried first but needs OpenSSL, which won't build here without a Windows Perl.
 3. **No overlapping text in document headers.** The Bun app places the business name, address, email and phone (and the statement's client address) at fixed heights, so text that wraps overlaps the next line. DN Invoicing flows them: single-line details land exactly where the Bun app puts them; longer ones push the rest of the page down. (`pdf/common.rs` `add_header`, statement `add_client_info`, price check header.) The side-by-side PDF samples therefore use single-line details.
 
 ## How Swannie likes to work
