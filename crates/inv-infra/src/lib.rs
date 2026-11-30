@@ -4,3 +4,4 @@
 pub mod db;
 pub mod paths;
 pub mod pdf;
+pub mod store;

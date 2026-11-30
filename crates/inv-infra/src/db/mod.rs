@@ -116,7 +116,20 @@ impl Database {
         self.vault.username()
     }
 
-    /// Writes the database to disk, encrypted. Call after every change.
+    /// Makes a change: runs `change` in a transaction, and if it succeeds, commits and saves
+    /// the database to disk. If it fails (or saving fails) nothing is kept.
+    pub fn write<T, E>(&mut self, change: impl FnOnce(&rusqlite::Transaction) -> Result<T, E>) -> Result<T, E>
+    where
+        E: From<DbError>,
+    {
+        let tx = self.conn.transaction().map_err(|e| E::from(DbError::Sql(e)))?;
+        let value = change(&tx)?;
+        tx.commit().map_err(|e| E::from(DbError::Sql(e)))?;
+        self.save().map_err(E::from)?;
+        Ok(value)
+    }
+
+    /// Writes the database to disk, encrypted. (`write` does this after every change.)
     pub fn save(&mut self) -> Result<(), DbError> {
         let data = self.conn.serialize(MAIN_DB)?;
         self.vault.save(&data)?;
