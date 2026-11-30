@@ -11,9 +11,9 @@
   git branch -M main
   git remote add origin https://github.com/Swannie1971/Invoicing-App_RUST.git
   ```
-- **Status:** phase 0 done (skeleton builds and shows the window). Next is phase 1.
+- **Status:** phase 1 done (`inv-core` rules, checked against the Bun app's JavaScript). Next is phase 2, the PDF prototype.
 
-It is a **free**, general invoicing app for any small business, downloadable from devnode. It is not built for one client. Chris (Manos Installations) stays on the web version built into his own website, which is a separate project and **not** part of this. If he ever wants to switch, he downloads DN Invoicing like anyone else. There is no special migration for him.
+It is a **free**, general invoicing app for any small business, downloadable from devnode. It is not built for any particular client.
 
 It must work for any country: currency, with or without VAT/tax, and any of the four date formats (US users with `MM/DD/YYYY` and no VAT are a good test case).
 
@@ -121,7 +121,7 @@ The full detail is in `HANDOVER-WEBSITE.md` sections 4–8. In short:
 1. **Name:** **DN Invoicing**. Exe `DNInvoicing.exe`, data folder `%APPDATA%\DN Invoicing\`. The repo keeps its name, `Invoicing-App_RUST`.
 2. **Free.** No licence keys and no Discord ordering, so skip RCD's licensing pieces.
 3. **Desktop only.** No web API or web panel, so there is no `inv-api` crate.
-4. **Chris stays on his website version.** There is no migration project for him. The general "import an existing Invoicing App folder" feature stays, for anyone coming from the Bun app.
+4. **Moving users across:** no special migration for anyone. The general "import an existing Invoicing App folder" feature stays, for anyone coming from the Bun app.
 
 ## How Swannie likes to work
 

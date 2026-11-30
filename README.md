@@ -36,7 +36,7 @@ On first launch the app will offer to import an existing Invoicing App folder (i
 | Phase | Scope | Status |
 |---|---|---|
 | 0 | Workspace, theme, sidebar, icon, Build and Run.cmd, an empty window | **done** |
-| 1 | `inv-core`: lines, tax, discounts, balances, numbering, deposits, credit rules, dates, with tests | |
+| 1 | `inv-core`: lines, tax, discounts, balances, numbering, deposits, credit rules, dates, recurring dates, checked against the original app's JavaScript | **done** |
 | 2 | PDF prototype compared with the original, then all documents | |
 | 3 | `inv-infra`: SQLite (same schema), import, uploads, backups, SMTP | |
 | 4 | Screens: clients, products, quotes, invoices, payments, credit notes, recurring, reports, business info, settings | |

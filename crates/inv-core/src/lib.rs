@@ -1,14 +1,15 @@
 //! DN Invoicing's rules: line totals, tax, discounts, balances, numbering, deposits, credit
-//! notes and dates. Pure logic with no I/O, so it can be unit-tested against the reference app.
-//! (Filled in during phase 1.)
+//! notes and dates. Pure logic with no database or files, unit-tested against the behaviour of
+//! the original Invoicing App (Bun), which these modules port.
+
+pub mod credit;
+pub mod dates;
+pub mod invoices;
+pub mod lines;
+pub mod money;
+pub mod numbering;
+pub mod quotes;
+pub mod recurring;
 
 /// The app's display name, used in window titles and messages.
 pub const APP_NAME: &str = "DN Invoicing";
-
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn app_name() {
-        assert_eq!(super::APP_NAME, "DN Invoicing");
-    }
-}
