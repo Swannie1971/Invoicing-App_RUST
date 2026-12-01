@@ -14,6 +14,8 @@ pub mod credit_notes;
 pub mod invoices;
 pub mod numbers;
 pub mod payments;
+pub mod quotes;
+pub mod recurring;
 pub mod services;
 
 use inv_core::lines::{Line, clean_cost, clean_unit};
@@ -65,9 +67,14 @@ pub(crate) fn refused<T>(why: impl Into<String>) -> Result<T> {
 /// A new id for `table`, in the original's style (the time in milliseconds), moved on by one
 /// if it's taken (two records made within the same millisecond).
 pub(crate) fn new_id(conn: &Connection, table: &str) -> Result<String> {
+    new_prefixed_id(conn, table, "")
+}
+
+/// `new_id` with a prefix, e.g. `rec_1764500000000` for recurring invoices.
+pub(crate) fn new_prefixed_id(conn: &Connection, table: &str, prefix: &str) -> Result<String> {
     let mut n = chrono::Utc::now().timestamp_millis();
     loop {
-        let id = n.to_string();
+        let id = format!("{prefix}{n}");
         let taken = conn.query_row(&format!("SELECT 1 FROM {table} WHERE id = ?1"), [&id], |_| Ok(())).optional()?.is_some();
         if !taken {
             return Ok(id);

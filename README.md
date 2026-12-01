@@ -49,7 +49,7 @@ app icon to `crates/inv-app/assets/` (`logo.png`, and `logo.ico` with sizes 16-2
 | 0 | Workspace, theme, sidebar, icon, Build and Run.cmd, an empty window | **done** |
 | 1 | `inv-core`: lines, tax, discounts, balances, numbering, deposits, credit rules, dates, recurring dates, checked against the original app's JavaScript | **done** |
 | 2 | PDFs: a Rust port of the original's PDFKit drawing. Invoice, quote, credit note, statement and price check, all pixel-identical to the original | **done** |
-| 3 | `inv-infra`: SQLite with the same schema (**done:** tables and upgrade step, encrypted database with login and recovery key, import of an old `invoicing.db`, clients, services, business info, numbering, invoices, payments, credit notes). To do: quotes, recurring, uploads, backups, SMTP | in progress |
+| 3 | `inv-infra`: SQLite with the same schema (**done:** tables and upgrade step, encrypted database with login and recovery key, import of an old `invoicing.db`, clients, services, business info, numbering, invoices, payments, credit notes, quotes with deposits, recurring invoices). To do: uploads, backups, SMTP | in progress |
 | 4 | Screens: clients, products, quotes, invoices, payments, credit notes, recurring, reports, business info, settings | |
 | 5 | Self-update, `release.ps1`, first release to devnode | |
 | 6 | Launch: devnode page and free download | |
