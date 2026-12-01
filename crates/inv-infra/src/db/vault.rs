@@ -291,6 +291,11 @@ impl Vault {
     /// Encrypts `data` (the serialised database) and replaces the file safely: a temporary file
     /// is written and flushed to disk first, then renamed over the old one.
     pub fn save(&self, data: &[u8]) -> Result<(), VaultError> {
+        self.save_to(&self.path, data)
+    }
+
+    /// `save`, to another file (a backup), with the same logins and recovery key.
+    pub fn save_to(&self, path: &Path, data: &[u8]) -> Result<(), VaultError> {
         let header_bytes = serde_json::to_vec(&self.header).map_err(|e| VaultError::Damaged(e.to_string()))?;
         let nonce = random::<NONCE_LEN>();
         let cipher = cipher(&self.data_key);
@@ -298,10 +303,10 @@ impl Vault {
             .encrypt(&xnonce(&nonce)?, Payload { msg: data, aad: &header_bytes })
             .map_err(|_| VaultError::Damaged("encryption failed".into()))?;
 
-        if let Some(dir) = self.path.parent() {
+        if let Some(dir) = path.parent() {
             std::fs::create_dir_all(dir)?;
         }
-        let tmp = self.path.with_extension("tmp");
+        let tmp = path.with_extension("tmp");
         {
             let mut f = std::fs::File::create(&tmp)?;
             f.write_all(MAGIC)?;
@@ -311,7 +316,7 @@ impl Vault {
             f.write_all(&ciphertext)?;
             f.sync_all()?;
         }
-        std::fs::rename(&tmp, &self.path)?;
+        std::fs::rename(&tmp, path)?;
         Ok(())
     }
 }

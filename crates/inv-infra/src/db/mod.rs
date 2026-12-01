@@ -47,6 +47,13 @@ pub struct Database {
     vault: Vault,
 }
 
+/// Shows only who it's unlocked for (never keys or data).
+impl std::fmt::Debug for Database {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Database").field("username", &self.username()).finish_non_exhaustive()
+    }
+}
+
 /// An in-memory database holding `bytes` (a whole SQLite file), brought up to date.
 fn load(bytes: &[u8]) -> Result<Connection, DbError> {
     let mut conn = Connection::open_in_memory()?;
@@ -136,6 +143,43 @@ impl Database {
         Ok(())
     }
 
+    /// Writes a backup to `path`: a copy of the database with `uploads` (file name and contents
+    /// of the logo, background and product pictures) packed inside, encrypted with the current
+    /// login and recovery key. The live database isn't changed.
+    pub fn backup_to(&mut self, path: &Path, uploads: &[(String, Vec<u8>)]) -> Result<(), DbError> {
+        let bytes = Zeroizing::new(self.conn.serialize(MAIN_DB)?.to_vec());
+        let mut copy = Connection::open_in_memory()?;
+        copy.deserialize_read_exact(MAIN_DB, &bytes[..], bytes.len(), false)?;
+        copy.execute_batch("DROP TABLE IF EXISTS backup_uploads; CREATE TABLE backup_uploads (name TEXT PRIMARY KEY, data BLOB NOT NULL)")?;
+        {
+            let mut insert = copy.prepare("INSERT OR REPLACE INTO backup_uploads (name, data) VALUES (?1, ?2)")?;
+            for (name, data) in uploads {
+                insert.execute(rusqlite::params![name, data])?;
+            }
+        }
+        let data = copy.serialize(MAIN_DB)?;
+        self.vault.save_to(path, &data)?;
+        Ok(())
+    }
+
+    /// Replaces this database's data with a backup's (opened with `Backup::open`). The login
+    /// stays the current one. Returns the uploaded files packed in the backup, for the caller to
+    /// put back. Saves.
+    pub fn restore(&mut self, backup: Backup) -> Result<Vec<(String, Vec<u8>)>, DbError> {
+        let conn = backup.conn;
+        let has_uploads = conn.query_row("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'backup_uploads'", [], |_| Ok(())).is_ok();
+        let mut uploads = Vec::new();
+        if has_uploads {
+            let mut stmt = conn.prepare("SELECT name, data FROM backup_uploads")?;
+            uploads = stmt.query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?.collect::<rusqlite::Result<_>>()?;
+            drop(stmt);
+            conn.execute_batch("DROP TABLE backup_uploads")?;
+        }
+        self.conn = conn;
+        self.save()?;
+        Ok(uploads)
+    }
+
     /// Changes the login (username and password) and saves.
     pub fn set_login(&mut self, username: &str, password: &str) -> Result<(), DbError> {
         self.vault.set_login(username, password)?;
@@ -147,6 +191,29 @@ impl Database {
         let key = self.vault.replace_recovery_key()?;
         self.save()?;
         Ok(key)
+    }
+}
+
+/// A backup file, unlocked and ready to restore (`Database::restore`).
+pub struct Backup {
+    conn: Connection,
+}
+
+impl Backup {
+    /// Opens a backup with the login that was in use when it was made.
+    pub fn open(path: &Path, username: &str, password: &str) -> Result<Backup, DbError> {
+        let (_, bytes) = Vault::unlock(path, username, password)?;
+        Ok(Backup { conn: load(&bytes)? })
+    }
+
+    /// Opens a backup with the recovery key that was in use when it was made.
+    pub fn open_with_recovery_key(path: &Path, key: &str) -> Result<Backup, DbError> {
+        let (_, bytes) = Vault::unlock_with_recovery_key(path, key)?;
+        Ok(Backup { conn: load(&bytes)? })
+    }
+
+    pub fn conn(&self) -> &Connection {
+        &self.conn
     }
 }
 

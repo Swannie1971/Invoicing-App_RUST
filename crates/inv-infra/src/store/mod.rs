@@ -32,6 +32,8 @@ pub enum StoreError {
     /// Not allowed by the rules, with the message to show.
     Refused(String),
     Db(DbError),
+    /// Reading or writing a file failed.
+    Io(std::io::Error),
 }
 
 impl std::fmt::Display for StoreError {
@@ -40,6 +42,7 @@ impl std::fmt::Display for StoreError {
             StoreError::NotFound(what) => write!(f, "{what} not found"),
             StoreError::Refused(why) => write!(f, "{why}"),
             StoreError::Db(e) => write!(f, "{e}"),
+            StoreError::Io(e) => write!(f, "{e}"),
         }
     }
 }
@@ -49,6 +52,12 @@ impl std::error::Error for StoreError {}
 impl From<DbError> for StoreError {
     fn from(e: DbError) -> Self {
         StoreError::Db(e)
+    }
+}
+
+impl From<std::io::Error> for StoreError {
+    fn from(e: std::io::Error) -> Self {
+        StoreError::Io(e)
     }
 }
 
