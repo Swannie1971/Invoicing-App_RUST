@@ -92,14 +92,21 @@ pub fn part_credit(items: &[Line], form_tax: f64) -> CreditPlan {
     CreditPlan { lines, subtotal, tax, total: round_cents(subtotal + tax) }
 }
 
-/// The checks before a credit note is saved.
-pub fn check_credit(inv: &CreditedInvoice, reason: &str, plan: &CreditPlan) -> Result<(), String> {
-    if inv.status == InvoiceStatus::Draft {
+/// The first checks, made before the lines are looked at: the invoice must have been sent,
+/// and there must be a reason.
+pub fn check_invoice_and_reason(status: InvoiceStatus, reason: &str) -> Result<(), String> {
+    if status == InvoiceStatus::Draft {
         return Err("Draft invoices haven't been sent yet. Edit or delete the invoice instead.".into());
     }
     if reason.trim().is_empty() {
         return Err("Give a reason for the credit note".into());
     }
+    Ok(())
+}
+
+/// The checks before a credit note is saved.
+pub fn check_credit(inv: &CreditedInvoice, reason: &str, plan: &CreditPlan) -> Result<(), String> {
+    check_invoice_and_reason(inv.status, reason)?;
     if plan.total <= 0.0 {
         return Err("The credit note total must be more than zero".into());
     }

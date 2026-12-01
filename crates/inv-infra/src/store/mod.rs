@@ -10,7 +10,10 @@
 
 pub mod business;
 pub mod clients;
+pub mod credit_notes;
+pub mod invoices;
 pub mod numbers;
+pub mod payments;
 pub mod services;
 
 use inv_core::lines::{Line, clean_cost, clean_unit};
