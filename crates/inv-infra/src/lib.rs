@@ -9,5 +9,6 @@ pub mod import;
 pub mod mail;
 pub mod paths;
 pub mod pdf;
+pub mod reports;
 pub mod store;
 pub mod uploads;

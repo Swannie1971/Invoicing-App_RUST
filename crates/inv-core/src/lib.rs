@@ -3,6 +3,7 @@
 //! the original Invoicing App (Bun), which these modules port.
 
 pub mod credit;
+pub mod csv;
 pub mod dates;
 pub mod email;
 pub mod invoices;

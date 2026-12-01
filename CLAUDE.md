@@ -11,7 +11,7 @@
   git branch -M main
   git remote add origin https://github.com/Swannie1971/Invoicing-App_RUST.git
   ```
-- **Status:** phases 0-2 done; phase 3 (`inv-infra`) done except reports and CSV exports. Next: reports/exports, then phase 4 screens (which also wire up the timed jobs: overdue + reminders hourly, recurring daily, backups daily).
+- **Status:** phases 0-3 done (rules, PDFs, encrypted storage, records, uploads, import, backups, email, reports). Next is phase 4, the screens, which also wire up the timed jobs (overdue + reminders hourly, recurring daily, backups daily). Reports were checked against the Bun app's `reports.js` with `tools/js-reports.mjs` + `examples/reports_dump.rs` on a copy of its test database: no differences.
 
 It is a **free**, general invoicing app for any small business, downloadable from devnode. It is not built for any particular client.
 
