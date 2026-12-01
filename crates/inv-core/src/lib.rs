@@ -4,6 +4,7 @@
 
 pub mod credit;
 pub mod dates;
+pub mod email;
 pub mod invoices;
 pub mod lines;
 pub mod money;

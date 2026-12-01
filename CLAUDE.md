@@ -11,7 +11,7 @@
   git branch -M main
   git remote add origin https://github.com/Swannie1971/Invoicing-App_RUST.git
   ```
-- **Status:** phases 0-2 done (skeleton, `inv-core` rules, all five PDFs pixel-identical to the Bun app). Next is phase 3, `inv-infra` storage.
+- **Status:** phases 0-2 done; phase 3 (`inv-infra`) done except reports and CSV exports. Next: reports/exports, then phase 4 screens (which also wire up the timed jobs: overdue + reminders hourly, recurring daily, backups daily).
 
 It is a **free**, general invoicing app for any small business, downloadable from devnode. It is not built for any particular client.
 
@@ -132,6 +132,7 @@ Everything else copies the Bun app exactly. These were changed on purpose (agree
 4. **Login and an encrypted database** (the app holds sensitive details). The database is not a plain `invoicing.db` any more: it's `invoicing.dninv`, the same SQLite schema encrypted with XChaCha20-Poly1305 (`inv-infra/src/db/vault.rs`). The data key is wrapped by the login password and by a recovery key (Argon2id), both in the file's header. While unlocked, the database lives in memory; `Database::save` writes it back atomically after every change. No default `admin`/`admin123`: the first launch creates the login and shows the recovery key once. The Bun app's `users` table is kept but not used. Importing an old `invoicing.db` reads it read-only and makes an encrypted copy. Auto-lock after 15 minutes idle by default (changeable in Settings). SQLCipher was tried first but needs OpenSSL, which won't build here without a Windows Perl.
 3. **No overlapping text in document headers.** The Bun app places the business name, address, email and phone (and the statement's client address) at fixed heights, so text that wraps overlaps the next line. DN Invoicing flows them: single-line details land exactly where the Bun app puts them; longer ones push the rest of the page down. (`pdf/common.rs` `add_header`, statement `add_client_info`, price check header.) The side-by-side PDF samples therefore use single-line details.
 5. **Recurring "Auto-send" really emails the invoice.** The Bun app marked auto-send invoices Sent without ever emailing them (a TODO), so clients got reminders for invoices they never received. DN Invoicing makes them as drafts (`store/recurring.rs`); the daily job emails each one with its PDF and then marks it emailed (Sent). If sending fails or email isn't set up, it stays a draft and the user is told.
+6. **Email checks the mail server's certificate.** The Bun app switched it off (`rejectUnauthorized: false`), which let anyone between the PC and the mail server read the email password and documents. DN Invoicing uses rustls with the Windows certificate store (`inv-infra/src/email.rs`); "TLS from the start" never falls back to an unencrypted connection. Only PNG/JPG uploads are accepted (the Bun app took any image as a logo, which then didn't print).
 
 ## How Swannie likes to work
 

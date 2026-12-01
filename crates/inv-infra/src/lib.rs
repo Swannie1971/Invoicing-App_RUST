@@ -3,7 +3,10 @@
 
 pub mod backups;
 pub mod db;
+pub mod documents;
+pub mod email;
 pub mod import;
+pub mod mail;
 pub mod paths;
 pub mod pdf;
 pub mod store;
