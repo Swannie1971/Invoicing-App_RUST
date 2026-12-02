@@ -3,7 +3,7 @@ resolver = "3"
 members = ["crates/inv-core", "crates/inv-infra", "crates/inv-app"]
 
 [workspace.package]
-version = "1.0.2"
+version = "1.0.3"
 edition = "2024"
 
 [profile.release]
