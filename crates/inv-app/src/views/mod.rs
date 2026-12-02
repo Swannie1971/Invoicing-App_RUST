@@ -8,6 +8,8 @@ pub mod lines;
 pub mod lock;
 pub mod payments;
 pub mod products;
+pub mod quotes;
+pub mod recurring;
 
 use egui::{RichText, Ui};
 

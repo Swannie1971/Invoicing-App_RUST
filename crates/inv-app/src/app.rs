@@ -98,6 +98,8 @@ pub struct InvoicingApp {
     invoices: views::invoices::InvoicesPage,
     payments: views::payments::PaymentsPage,
     credit_notes: views::credit_notes::CreditNotesPage,
+    quotes: views::quotes::QuotesPage,
+    recurring: views::recurring::RecurringPage,
     /// The page shown last frame: switching pages re-reads their lists.
     last_nav: Nav,
     /// When the app started (for the debug screenshot mode).
@@ -123,6 +125,8 @@ impl InvoicingApp {
             invoices: Default::default(),
             payments: Default::default(),
             credit_notes: Default::default(),
+            quotes: Default::default(),
+            recurring: Default::default(),
             last_nav: Nav::Dashboard,
             started: Instant::now(),
         };
@@ -165,6 +169,13 @@ impl InvoicingApp {
                         self.invoices.debug_open_form(s);
                         self.payments.debug_open_form(s);
                         self.credit_notes.debug_open_form(s);
+                        self.quotes.debug_open_form(s);
+                        self.recurring.debug_open_form(s);
+                    }
+                }
+                if form == "convert" {
+                    if let Mode::Unlocked(s) = &self.mode {
+                        self.quotes.debug_open_convert(s);
                     }
                 }
                 return;
@@ -213,6 +224,8 @@ impl InvoicingApp {
         self.invoices = Default::default();
         self.payments = Default::default();
         self.credit_notes = Default::default();
+        self.quotes = Default::default();
+        self.recurring = Default::default();
         views::common::clear_temp();
     }
 
@@ -416,6 +429,25 @@ fn debug_seed(db: &mut inv_infra::db::Database) {
             today,
         )?;
         inv_infra::store::credit_notes::mark_emailed(tx, &note.id)?;
+        // Quotes: one sent with a deposit invoiced, one draft past its date, one converted
+        use inv_core::quotes::{DepositRequest, QuoteStatus};
+        use inv_infra::store::{quotes, recurring};
+        let morgan = all.iter().find(|c| c.name.starts_with("Morgan")).map(|c| c.id.clone()).unwrap_or_default();
+        let soon = |d: i64| inv_core::dates::iso(inv_core::dates::add_days(today, d));
+        let q = |client: &str, date: String, until: String, lines: Vec<Line>| quotes::create(tx, &quotes::QuoteInput { client_id: client.into(), date, valid_until: until, items: lines, ..Default::default() }, today);
+        let big = q(&jordan, ago(12), soon(18), vec![Line::item("4K dome camera", 12.0, 249.99), Line::item("NVR 16-channel", 1.0, 689.0), Line::item("Installation labour", 16.0, 85.0)])?;
+        quotes::set_status(tx, &big.id, QuoteStatus::Sent)?;
+        quotes::convert(tx, &big.id, quotes::Convert::Deposit(DepositRequest::Percent(50.0)), today)?;
+        q(&riley, ago(40), ago(10), vec![Line::item("Cat6 outdoor cable", 300.0, 1.85)])?;
+        let done = q(&morgan, ago(20), soon(10), vec![Line::item("Installation labour", 3.0, 85.0)])?;
+        quotes::convert(tx, &done.id, quotes::Convert::Full, today)?;
+        // Recurring: a monthly service fee (emailed automatically) and a paused weekly one
+        let r = |client: &str, frequency, start: String, auto_send, lines: Vec<Line>| {
+            recurring::create(tx, &recurring::RecurringInput { client_id: client.into(), frequency, interval_count: 1, start_date: start, end_date: String::new(), due_days: 30, auto_send, items: lines, tax: 0.0, notes: String::new(), site: String::new() })
+        };
+        r(&riley, inv_core::recurring::Frequency::Monthly, soon(5), true, vec![Line::item("Monitoring service", 1.0, 49.0)])?;
+        let weekly = r(&jordan, inv_core::recurring::Frequency::Weekly, soon(2), false, vec![Line::item("Installation labour", 2.0, 85.0)])?;
+        recurring::toggle(tx, &weekly.id)?;
         invoices::mark_overdue(tx, today)?;
         Ok(())
     });
@@ -487,6 +519,8 @@ impl eframe::App for InvoicingApp {
                     self.invoices.refresh();
                     self.payments.refresh();
                     self.credit_notes.refresh();
+                    self.quotes.refresh();
+                    self.recurring.refresh();
                 }
                 match self.nav {
                     Nav::Settings => Self::settings_page(ui, &mut self.settings, &self.dir),
@@ -495,6 +529,8 @@ impl eframe::App for InvoicingApp {
                     Nav::Invoices => self.invoices.show(ui, session, &mut self.settings, &mut self.notices),
                     Nav::Payments => self.payments.show(ui, session, &mut self.notices),
                     Nav::CreditNotes => self.credit_notes.show(ui, session, &mut self.notices),
+                    Nav::Quotes => self.quotes.show(ui, session, &mut self.settings, &mut self.notices),
+                    Nav::Recurring => self.recurring.show(ui, session, &mut self.settings, &mut self.notices),
                     nav => views::placeholder(ui, nav),
                 }
                 match self.invoices.request.take() {
