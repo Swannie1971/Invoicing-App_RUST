@@ -4,7 +4,13 @@ use std::path::{Path, PathBuf};
 
 /// `%APPDATA%\DN Invoicing\`: the database, uploads (logo, background, product pictures) and
 /// backups live here. Falls back to a `data` folder next to the exe if %APPDATA% is unknown.
+///
+/// The `DN_INVOICING_DATA_DIR` environment variable points it somewhere else (for testing, or to
+/// keep the data on another drive).
 pub fn data_dir() -> PathBuf {
+    if let Some(dir) = std::env::var_os("DN_INVOICING_DATA_DIR").filter(|d| !d.is_empty()) {
+        return PathBuf::from(dir);
+    }
     match dirs::config_dir() {
         Some(base) => base.join(inv_core::APP_NAME),
         None => std::env::current_exe()

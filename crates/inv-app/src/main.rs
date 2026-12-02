@@ -2,11 +2,20 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod app;
+mod session;
+mod settings;
 mod theme;
 mod views;
 mod widgets;
 
 fn main() -> eframe::Result {
+    // One copy at a time: two would each keep their own copy of the data in memory and
+    // overwrite each other's saves.
+    let Some(_single) = single_instance() else {
+        already_running();
+        return Ok(());
+    };
+
     let icon = eframe::icon_data::from_png_bytes(include_bytes!("../assets/logo.png")).ok();
 
     let placement = startup_placement();
@@ -33,7 +42,7 @@ fn main() -> eframe::Result {
         Box::new(|cc| {
             egui_extras::install_image_loaders(&cc.egui_ctx);
             theme::apply(&cc.egui_ctx);
-            Ok(Box::new(app::InvoicingApp::new()))
+            Ok(Box::new(app::InvoicingApp::new(&cc.egui_ctx)))
         }),
     )
 }
@@ -58,6 +67,11 @@ struct Placement {
 /// alone would run under the taskbar, so the size is capped at 94% of the work area.
 fn startup_placement() -> Placement {
     let fallback = Placement { size: PREFERRED, min_size: MINIMUM, position: None };
+    // DN_SHOT screenshots: always the same size, whatever the screen.
+    #[cfg(debug_assertions)]
+    if std::env::var_os("DN_SHOT").is_some() {
+        return Placement { size: egui::vec2(1280.0, 800.0), min_size: MINIMUM, position: Some(egui::pos2(0.0, 0.0)) };
+    }
     let Some((work, scale)) = primary_work_area() else { return fallback };
 
     // Physical pixels -> points.
@@ -94,4 +108,38 @@ fn primary_work_area() -> Option<((i32, i32, i32, i32), f32)> {
         (ok && dpi > 0 && r.right > r.left && r.bottom > r.top)
             .then(|| ((r.left, r.top, r.right - r.left, r.bottom - r.top), dpi as f32 / 96.0))
     }
+}
+
+/// Holds a named Windows mutex for as long as the app runs. None if another copy holds it.
+struct SingleInstance(windows_sys::Win32::Foundation::HANDLE);
+
+impl Drop for SingleInstance {
+    fn drop(&mut self) {
+        unsafe { windows_sys::Win32::Foundation::CloseHandle(self.0) };
+    }
+}
+
+fn single_instance() -> Option<SingleInstance> {
+    use windows_sys::Win32::Foundation::{ERROR_ALREADY_EXISTS, GetLastError};
+    use windows_sys::Win32::System::Threading::CreateMutexW;
+    let name: Vec<u16> = r"Local\DNInvoicing.SingleInstance".encode_utf16().chain([0]).collect();
+    unsafe {
+        let handle = CreateMutexW(std::ptr::null(), 0, name.as_ptr());
+        if handle.is_null() {
+            // Can't tell; let it run rather than refuse to start
+            return Some(SingleInstance(handle));
+        }
+        if GetLastError() == ERROR_ALREADY_EXISTS {
+            windows_sys::Win32::Foundation::CloseHandle(handle);
+            return None;
+        }
+        Some(SingleInstance(handle))
+    }
+}
+
+fn already_running() {
+    use windows_sys::Win32::UI::WindowsAndMessaging::{MB_ICONINFORMATION, MB_OK, MessageBoxW};
+    let text: Vec<u16> = "DN Invoicing is already open. Look for it on the taskbar.".encode_utf16().chain([0]).collect();
+    let title: Vec<u16> = "DN Invoicing".encode_utf16().chain([0]).collect();
+    unsafe { MessageBoxW(std::ptr::null_mut(), text.as_ptr(), title.as_ptr(), MB_OK | MB_ICONINFORMATION) };
 }

@@ -172,6 +172,7 @@ pub mod icon {
     pub const BUSINESS: &str = "\u{E825}";
     pub const SETTINGS: &str = "\u{E713}";
     pub const INFO: &str = "\u{E946}";
+    pub const LOCK: &str = "\u{E72E}";
     pub const ADD: &str = "\u{E710}";
     pub const BACKUPS: &str = "\u{E81C}";
     pub const COPY: &str = "\u{E8C8}";
