@@ -39,8 +39,15 @@ fn display_status(b: &InvoiceBalance) -> (&'static str, egui::Color32) {
 
 const FILTERS: [&str; 6] = ["All", "Draft", "Sent", "Partially paid", "Overdue", "Paid"];
 
+/// Something the Invoices page asks another page to do.
+pub enum Request {
+    IssueCreditNote(String),
+}
+
 #[derive(Default)]
 pub struct InvoicesPage {
+    /// Picked up by the app after `show` (e.g. switch to Credit notes).
+    pub request: Option<Request>,
     list: Option<Loaded>,
     search: String,
     filter: usize,
@@ -241,6 +248,7 @@ impl InvoicesPage {
             Pdf(String),
             Email(String),
             Copy(String),
+            Credit(String),
             Delete(String),
         }
         let mut act = None;
@@ -357,6 +365,12 @@ impl InvoicesPage {
                                         act = Some(Act::Copy(inv.id.clone()));
                                         ui.close();
                                     }
+                                    // Sent, overdue or paid, with something left to credit
+                                    let creditable = inv.status != InvoiceStatus::Draft && inv.total - b.amount_credited > 0.004;
+                                    if creditable && ui.button("Issue credit note").clicked() {
+                                        act = Some(Act::Credit(inv.id.clone()));
+                                        ui.close();
+                                    }
                                     if ui.button(RichText::new("Delete").color(theme::RED)).clicked() {
                                         act = Some(Act::Delete(inv.id.clone()));
                                         ui.close();
@@ -405,6 +419,7 @@ impl InvoicesPage {
                 Ok(d) => self.email = Some(d),
                 Err(e) => notices.push(notice(e, true)),
             },
+            Some(Act::Credit(id)) => self.request = Some(Request::IssueCreditNote(id)),
             Some(Act::Delete(id)) => self.confirm = Some(Confirm::new("Delete invoice", "Are you sure you want to delete this invoice?", "Delete", true, id)),
         }
     }
@@ -479,7 +494,7 @@ fn invoice_form(ui: &mut Ui, form: &mut InvoiceForm, show_costs: &mut bool) -> F
         ui.set_width(1040.0);
         ui.label(RichText::new(&form.title).font(theme::strong(18.0)));
         ui.add_space(10.0);
-        egui::ScrollArea::vertical().max_height(max_height).min_scrolled_height(max_height.min(640.0)).show(ui, |ui| {
+        egui::ScrollArea::vertical().max_height(max_height).min_scrolled_height(max_height.min(640.0)).auto_shrink([false, true]).show(ui, |ui| {
             egui::Grid::new("invoice-head").num_columns(4).spacing([12.0, 9.0]).show(ui, |ui| {
                 ui.label("Client *");
                 let name = form.ctx.clients.iter().find(|c| c.id == form.client_id).map(|c| c.name.clone()).unwrap_or_else(|| "Choose a client".into());

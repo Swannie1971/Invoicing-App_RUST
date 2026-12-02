@@ -2,9 +2,11 @@
 
 pub mod clients;
 pub mod common;
+pub mod credit_notes;
 pub mod invoices;
 pub mod lines;
 pub mod lock;
+pub mod payments;
 pub mod products;
 
 use egui::{RichText, Ui};

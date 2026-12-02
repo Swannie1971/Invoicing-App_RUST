@@ -96,6 +96,10 @@ pub struct InvoicingApp {
     clients: views::clients::ClientsPage,
     products: views::products::ProductsPage,
     invoices: views::invoices::InvoicesPage,
+    payments: views::payments::PaymentsPage,
+    credit_notes: views::credit_notes::CreditNotesPage,
+    /// The page shown last frame: switching pages re-reads their lists.
+    last_nav: Nav,
     /// When the app started (for the debug screenshot mode).
     #[cfg_attr(not(debug_assertions), allow(dead_code))]
     started: Instant,
@@ -117,6 +121,9 @@ impl InvoicingApp {
             clients: Default::default(),
             products: Default::default(),
             invoices: Default::default(),
+            payments: Default::default(),
+            credit_notes: Default::default(),
+            last_nav: Nav::Dashboard,
             started: Instant::now(),
         };
         #[cfg(debug_assertions)]
@@ -156,6 +163,8 @@ impl InvoicingApp {
                     self.products.debug_open_form();
                     if let Mode::Unlocked(s) = &self.mode {
                         self.invoices.debug_open_form(s);
+                        self.payments.debug_open_form(s);
+                        self.credit_notes.debug_open_form(s);
                     }
                 }
                 return;
@@ -202,6 +211,8 @@ impl InvoicingApp {
         self.clients = Default::default();
         self.products = Default::default();
         self.invoices = Default::default();
+        self.payments = Default::default();
+        self.credit_notes = Default::default();
         views::common::clear_temp();
     }
 
@@ -301,25 +312,25 @@ impl InvoicingApp {
     }
 
     /// Settings page (for now: auto-lock and where the data is; the rest comes later).
-    fn settings_page(&mut self, ui: &mut Ui) {
+    fn settings_page(ui: &mut Ui, settings: &mut AppSettings, dir: &DataDir) {
         ui.heading("Settings");
         ui.add_space(theme::GAP);
         theme::card_frame().show(ui, |ui| {
             ui.set_width(ui.available_width());
             widgets::section_title(ui, icon::LOCK, "Security");
-            let mut minutes = self.settings.auto_lock_minutes;
+            let mut minutes = settings.auto_lock_minutes;
             ui.horizontal(|ui| {
                 ui.label("Lock after");
                 ui.add(egui::DragValue::new(&mut minutes).range(0..=240).suffix(" min"));
                 ui.label(RichText::new("idle (0 = never)").color(theme::MUTED));
             });
-            if minutes != self.settings.auto_lock_minutes {
-                self.settings.auto_lock_minutes = minutes;
-                let _ = self.settings.save(&self.dir);
+            if minutes != settings.auto_lock_minutes {
+                settings.auto_lock_minutes = minutes;
+                let _ = settings.save(dir);
             }
             ui.add_space(8.0);
             ui.label(RichText::new(widgets::spaced("Data folder")).font(theme::strong(11.0)).color(theme::FAINT));
-            ui.add(egui::Label::new(RichText::new(self.dir.root.display().to_string()).monospace()).wrap());
+            ui.add(egui::Label::new(RichText::new(dir.root.display().to_string()).monospace()).wrap());
         });
     }
 }
@@ -395,9 +406,16 @@ fn debug_seed(db: &mut inv_infra::db::Database) {
         let late = mk(&jordan, ago(45), ago(15), vec![Line::item("4K dome camera", 6.0, 249.99), Line::item("Installation labour", 7.5, 85.0)], "Warehouse B - loading dock", InvoiceStatus::Sent)?;
         payments::create(tx, &payments::PaymentInput { invoice_id: late, amount: 500.0, payment_date: ago(10), ..Default::default() }, today)?;
         let paid = mk(&riley, ago(30), ago(0), vec![Line::item("NVR 16-channel", 1.0, 689.0)], "", InvoiceStatus::Sent)?;
-        payments::create(tx, &payments::PaymentInput { invoice_id: paid, amount: 689.0, payment_date: ago(5), ..Default::default() }, today)?;
+        payments::create(tx, &payments::PaymentInput { invoice_id: paid.clone(), amount: 689.0, payment_date: ago(5), ..Default::default() }, today)?;
         mk(&jordan, ago(2), inv_core::dates::iso(inv_core::dates::add_days(today, 28)), vec![Line::item("Cat6 outdoor cable", 120.0, 1.85)], "", InvoiceStatus::Draft)?;
         mk(&riley, ago(6), inv_core::dates::iso(inv_core::dates::add_days(today, 24)), vec![Line::item("Installation labour", 4.0, 85.0), Line::percent_discount("Loyalty", 10.0)], "Main office", InvoiceStatus::Sent)?;
+        // A part credit note, emailed
+        let note = inv_infra::store::credit_notes::create(
+            tx,
+            &inv_infra::store::credit_notes::CreditInput { invoice_id: paid, reason: "Returned unused".into(), items: vec![Line::item("NVR 16-channel", 0.5, 689.0)], date: ago(3), ..Default::default() },
+            today,
+        )?;
+        inv_infra::store::credit_notes::mark_emailed(tx, &note.id)?;
         invoices::mark_overdue(tx, today)?;
         Ok(())
     });
@@ -461,12 +479,32 @@ impl eframe::App for InvoicingApp {
             .show(ui, |ui| {
                 self.notice_bar(ui);
                 let Mode::Unlocked(session) = &self.mode else { return };
+                // Another page may have changed things: lists are read again on arrival
+                if self.nav != self.last_nav {
+                    self.last_nav = self.nav;
+                    self.clients.refresh();
+                    self.products.refresh();
+                    self.invoices.refresh();
+                    self.payments.refresh();
+                    self.credit_notes.refresh();
+                }
                 match self.nav {
-                    Nav::Settings => self.settings_page(ui),
+                    Nav::Settings => Self::settings_page(ui, &mut self.settings, &self.dir),
                     Nav::Clients => self.clients.show(ui, session, &mut self.notices),
                     Nav::Products => self.products.show(ui, session, &mut self.notices),
                     Nav::Invoices => self.invoices.show(ui, session, &mut self.settings, &mut self.notices),
+                    Nav::Payments => self.payments.show(ui, session, &mut self.notices),
+                    Nav::CreditNotes => self.credit_notes.show(ui, session, &mut self.notices),
                     nav => views::placeholder(ui, nav),
+                }
+                match self.invoices.request.take() {
+                    Some(views::invoices::Request::IssueCreditNote(id)) => {
+                        self.nav = Nav::CreditNotes;
+                        self.last_nav = Nav::CreditNotes;
+                        self.credit_notes.refresh();
+                        self.credit_notes.issue_for(session, &id, &mut self.notices);
+                    }
+                    None => {}
                 }
             });
     }

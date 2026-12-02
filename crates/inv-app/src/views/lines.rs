@@ -69,6 +69,8 @@ impl Row {
 pub struct LineEditor {
     rows: Vec<Row>,
     next_id: u64,
+    /// For part credit notes: no discounts or costs, and "+ Custom amount".
+    simple: bool,
 }
 
 impl Default for LineEditor {
@@ -80,12 +82,30 @@ impl Default for LineEditor {
 impl LineEditor {
     /// One empty line to type into.
     pub fn new() -> Self {
-        Self { rows: vec![Row::blank(0)], next_id: 1 }
+        Self { rows: vec![Row::blank(0)], next_id: 1, simple: false }
+    }
+
+    /// The editor for part credit notes.
+    pub fn simple() -> Self {
+        Self { simple: true, ..Self::new() }
+    }
+
+    /// Adds a copy of a line (e.g. one of the invoice's, to credit). A lone empty line is
+    /// replaced rather than left above it.
+    pub fn push_line(&mut self, line: &Line, services: &[Service]) {
+        if self.rows.len() == 1 && self.rows[0].is_blank() {
+            self.rows.clear();
+        }
+        let mut added = Self::from_lines(std::slice::from_ref(line), services).rows;
+        for r in &mut added {
+            r.id = self.take_id();
+        }
+        self.rows.extend(added);
     }
 
     /// The lines of a saved document.
     pub fn from_lines(lines: &[Line], services: &[Service]) -> Self {
-        let mut ed = Self { rows: Vec::new(), next_id: 0 };
+        let mut ed = Self { rows: Vec::new(), next_id: 0, simple: false };
         for l in lines {
             let mut r = Row::blank(ed.take_id());
             r.description = l.description.clone();
@@ -141,7 +161,7 @@ impl LineEditor {
         // Fixed column widths, so every line lines up under the headings
         const W: [f32; 9] = [160.0, 260.0, 56.0, 62.0, 90.0, 80.0, 100.0, 34.0, 26.0];
         const H: f32 = 28.0;
-        let show = *show_costs;
+        let show = *show_costs && !self.simple;
         let cell = |ui: &mut Ui, w: f32, add: &mut dyn FnMut(&mut Ui)| {
             ui.allocate_ui_with_layout(egui::vec2(w, H), Layout::left_to_right(Align::Center), |ui| {
                 ui.set_width(w);
@@ -246,9 +266,13 @@ impl LineEditor {
         }
         ui.add_space(6.0);
         ui.horizontal(|ui| {
-            if ui.button("+ Add item").clicked() {
+            if ui.button(if self.simple { "+ Custom amount" } else { "+ Add item" }).clicked() {
                 let id = self.take_id();
                 self.rows.push(Row::blank(id));
+            }
+            if self.simple {
+                ui.label(RichText::new("Only the lines listed here are credited. Lower the Qty to credit part of a line.").small().color(theme::FAINT));
+                return;
             }
             if ui.button("+ Add discount").clicked() {
                 let id = self.take_id();
@@ -327,7 +351,7 @@ mod tests {
     use super::*;
 
     fn editor(rows: Vec<Row>) -> LineEditor {
-        LineEditor { next_id: rows.len() as u64, rows }
+        LineEditor { next_id: rows.len() as u64, rows, simple: false }
     }
 
     fn item(desc: &str, qty: &str, rate: &str) -> Row {
