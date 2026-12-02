@@ -16,7 +16,6 @@ pub const MUTED: Color32 = Color32::from_rgb(0x8B, 0x93, 0xA5);
 pub const FAINT: Color32 = Color32::from_rgb(0x5C, 0x63, 0x73);
 
 pub const ACCENT: Color32 = Color32::from_rgb(0x34, 0xD3, 0x99); // emerald
-pub const GREEN: Color32 = Color32::from_rgb(0x4A, 0xDE, 0x80);
 pub const AMBER: Color32 = Color32::from_rgb(0xFB, 0xBF, 0x24);
 pub const RED: Color32 = Color32::from_rgb(0xF8, 0x71, 0x71);
 pub const BLUE: Color32 = Color32::from_rgb(0x60, 0xA5, 0xFA);

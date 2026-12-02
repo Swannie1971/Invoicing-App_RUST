@@ -336,7 +336,7 @@ impl InvoicingApp {
         }
         let mut dismiss = None;
         for (i, n) in self.notices.iter().enumerate() {
-            let color = if n.is_error { theme::RED } else { theme::GREEN };
+            let color = if n.is_error { theme::RED } else { theme::accent() };
             egui::Frame::new().fill(color.gamma_multiply(0.12)).corner_radius(CornerRadius::same(8)).inner_margin(Margin::same(10)).show(ui, |ui| {
                 ui.set_width(ui.available_width());
                 ui.horizontal(|ui| {

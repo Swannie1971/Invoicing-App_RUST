@@ -233,7 +233,7 @@ impl RecurringPage {
                             });
                             row.col(|ui| {
                                 if r.is_active {
-                                    widgets::pill(ui, "Active", theme::GREEN);
+                                    widgets::pill(ui, "Active", theme::accent());
                                 } else {
                                     widgets::pill(ui, "Paused", theme::FAINT);
                                 }

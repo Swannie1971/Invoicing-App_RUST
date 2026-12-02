@@ -333,7 +333,7 @@ pub fn totals(ui: &mut Ui, lines: &[Line], tax_text: &mut String, tax_enabled: b
             let margin = p.margin.map(|m| format!("{}%", inv_core::csv::js_number(m))).unwrap_or_else(|| "-".into());
             ui.label(RichText::new(format!("Profit ({margin})")).color(theme::MUTED));
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                ui.label(RichText::new(format_currency(p.profit, currency)).color(if p.profit < 0.0 { theme::RED } else { theme::GREEN }));
+                ui.label(RichText::new(format_currency(p.profit, currency)).color(if p.profit < 0.0 { theme::RED } else { theme::accent() }));
             });
             ui.end_row();
             if p.missing_costs > 0 {

@@ -48,7 +48,7 @@ impl DashboardPage {
                 ui.add_space(12.0);
                 let max = s.received.max(s.pending);
                 let frac = |v: f64| if max > 0.0 { (v / max) as f32 } else { 0.0 };
-                bar(ui, "Paid", &format_currency(s.received, &currency), frac(s.received), theme::GREEN);
+                bar(ui, "Paid", &format_currency(s.received, &currency), frac(s.received), theme::accent());
                 bar(ui, "Pending", &format_currency(s.pending, &currency), frac(s.pending), theme::AMBER);
             });
             theme::card_frame().show(&mut cols[1], |ui| {
@@ -59,7 +59,7 @@ impl DashboardPage {
                 let frac = |n: usize| if max > 0 { n as f32 / max as f32 } else { 0.0 };
                 bar(ui, "Draft", &s.draft.to_string(), frac(s.draft), theme::FAINT);
                 bar(ui, "Sent", &s.sent.to_string(), frac(s.sent), theme::AMBER);
-                bar(ui, "Paid", &s.paid.to_string(), frac(s.paid), theme::GREEN);
+                bar(ui, "Paid", &s.paid.to_string(), frac(s.paid), theme::accent());
                 bar(ui, "Overdue", &s.overdue.to_string(), frac(s.overdue), theme::RED);
             });
         });

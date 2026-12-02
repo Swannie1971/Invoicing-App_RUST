@@ -172,7 +172,7 @@ impl PaymentsPage {
                                 ui.label(p.invoice_number.as_deref().unwrap_or("N/A"));
                             });
                             row.col(|ui| {
-                                ui.label(RichText::new(format_currency(p.amount, cur)).color(theme::GREEN));
+                                ui.label(RichText::new(format_currency(p.amount, cur)).color(theme::accent()));
                             });
                             row.col(|ui| {
                                 ui.label(method_label(&p.method));

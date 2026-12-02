@@ -197,7 +197,7 @@ pub fn card_contents(ui: &mut Ui, updater: &mut Updater) {
     });
     let (text, color) = match (&st.available, &st.last_check) {
         (Some(u), _) => (format!("Version {} is available.", u.version), theme::accent()),
-        (None, Some((t, Ok(_)))) => (format!("Up to date (checked {}).", t.format("%H:%M")), theme::GREEN),
+        (None, Some((t, Ok(_)))) => (format!("Up to date (checked {}).", t.format("%H:%M")), theme::accent()),
         (None, Some((t, Err(e)))) => (format!("Couldn't check at {}: {e}", t.format("%H:%M")), theme::AMBER),
         (None, None) => ("Checked automatically each time DN Invoicing starts.".into(), theme::MUTED),
     };

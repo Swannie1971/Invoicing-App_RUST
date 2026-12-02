@@ -330,7 +330,7 @@ impl BusinessPage {
                         } else {
                             test_smtp = ui.button("Send a test email").on_hover_text("Sends a test email to the From address, using the settings above").clicked();
                             if let Some((text, ok)) = &self.smtp_result {
-                                ui.label(RichText::new(text).color(if *ok { theme::GREEN } else { theme::RED }));
+                                ui.label(RichText::new(text).color(if *ok { theme::accent() } else { theme::RED }));
                             }
                         }
                     });

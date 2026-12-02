@@ -28,7 +28,7 @@ fn status_label(s: QuoteStatus) -> (&'static str, egui::Color32) {
     match s {
         QuoteStatus::Draft => ("Draft", theme::FAINT),
         QuoteStatus::Sent => ("Sent", theme::BLUE),
-        QuoteStatus::Accepted => ("Accepted", theme::GREEN),
+        QuoteStatus::Accepted => ("Accepted", theme::accent()),
         QuoteStatus::Declined => ("Declined", theme::RED),
         QuoteStatus::Expired => ("Expired", theme::AMBER),
         QuoteStatus::Converted => ("Converted", theme::VIOLET),

@@ -490,9 +490,9 @@ fn outstanding_table(ui: &mut Ui, list: &[Outstanding], total: &Outstanding, cur
 /// Bars per month: invoiced (net of credit notes) and received, with the amounts on hover.
 fn revenue_chart(ui: &mut Ui, months: &[RevenueRow], cur: &str, credits: bool) {
     const INVOICED: Color32 = theme::BLUE;
-    const RECEIVED: Color32 = theme::GREEN;
+    let received = theme::accent();
     ui.horizontal(|ui| {
-        for (color, label) in [(INVOICED, if credits { "Invoiced (net)" } else { "Invoiced" }), (RECEIVED, "Received")] {
+        for (color, label) in [(INVOICED, if credits { "Invoiced (net)" } else { "Invoiced" }), (received, "Received")] {
             let (r, _) = ui.allocate_exact_size(vec2(12.0, 12.0), Sense::hover());
             ui.painter().rect_filled(r, 3.0, color);
             ui.label(RichText::new(label).color(theme::MUTED));
@@ -524,7 +524,7 @@ fn revenue_chart(ui: &mut Ui, months: &[RevenueRow], cur: &str, credits: bool) {
         if hovered == Some(i) {
             painter.rect_filled(egui::Rect::from_min_max(pos2(mid - slot / 2.0, plot.top()), pos2(mid + slot / 2.0, plot.bottom())), 4.0, theme::CARD_HOVER);
         }
-        for (x0, v, color) in [(mid - bar - 1.0, r.net_invoiced, INVOICED), (mid + 1.0, r.received, RECEIVED)] {
+        for (x0, v, color) in [(mid - bar - 1.0, r.net_invoiced, INVOICED), (mid + 1.0, r.received, received)] {
             let h = height(v);
             if h > 0.0 {
                 let bar_rect = egui::Rect::from_min_max(pos2(x0, plot.bottom() - h), pos2(x0 + bar, plot.bottom()));

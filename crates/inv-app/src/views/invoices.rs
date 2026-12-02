@@ -33,7 +33,7 @@ fn display_status(b: &InvoiceBalance) -> (&'static str, egui::Color32) {
         _ if partly_paid => ("Partially paid", theme::AMBER),
         InvoiceStatus::Draft => ("Draft", theme::FAINT),
         InvoiceStatus::Sent => ("Sent", theme::BLUE),
-        InvoiceStatus::Paid => ("Paid", theme::GREEN),
+        InvoiceStatus::Paid => ("Paid", theme::accent()),
     }
 }
 
