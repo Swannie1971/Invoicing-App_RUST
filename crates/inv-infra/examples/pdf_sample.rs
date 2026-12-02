@@ -31,6 +31,11 @@ fn line(v: &Value) -> Line {
     }
 }
 
+/// The sample's currency, or PDF_SAMPLE_CURRENCY (e.g. GBP) to see other symbols.
+fn currency(v: &Value) -> String {
+    std::env::var("PDF_SAMPLE_CURRENCY").unwrap_or_else(|_| s(v))
+}
+
 fn main() {
     let out = PathBuf::from(std::env::args().nth(1).unwrap_or_else(|| "pdf-compare".into()));
     std::fs::create_dir_all(&out).unwrap();
@@ -55,7 +60,7 @@ fn main() {
             logo: Some(std::fs::read(dir.join("logo.png")).unwrap()),
             background: case["background"].as_bool().unwrap_or(false).then(|| std::fs::read(dir.join("background.png")).unwrap()),
             payment_details: s(&b["payment_details"]),
-            currency: s(&b["currency"]),
+            currency: currency(&b["currency"]),
             tax_enabled: b["tax_enabled"].as_bool().unwrap_or(false),
             tax_name: s(&b["tax_name"]),
             date_format: s(&b["date_format"]),
@@ -70,7 +75,7 @@ fn main() {
             number: s(&d["number"]),
             date: s(&d["date"]),
             due_date: s(&d["dueDate"]),
-            currency: s(&d["currency"]),
+            currency: currency(&d["currency"]),
             subtotal: sub,
             tax,
             total: sub + tax,
@@ -104,14 +109,14 @@ fn main() {
         phone: s(&b["phone"]),
         logo: Some(std::fs::read(dir.join("logo.png")).unwrap()),
         payment_details: s(&b["payment_details"]),
-        currency: s(&b["currency"]),
+        currency: currency(&b["currency"]),
         date_format: s(&b["date_format"]),
         ..Default::default()
     };
     let st = &sample["statement"];
     let invoices: Vec<StatementInvoice> = st["invoices"].as_array().unwrap().iter().map(|i| StatementInvoice {
         id: s(&i["id"]), number: s(&i["number"]), date: s(&i["date"]), due_date: s(&i["dueDate"]),
-        status: s(&i["status"]), total: i["total"].as_f64().unwrap(), currency: s(&i["currency"]),
+        status: s(&i["status"]), total: i["total"].as_f64().unwrap(), currency: currency(&i["currency"]),
     }).collect();
     let payments: Vec<StatementPayment> = st["payments"].as_array().unwrap().iter().map(|p| StatementPayment {
         invoice_id: s(&p["invoiceId"]), invoice_number: p["invoiceNumber"].as_str().map(str::to_string),
@@ -143,7 +148,7 @@ fn main() {
     std::fs::write(out.join("long-statement.rust.pdf"), statement::render(&long_client, &invoices[..4], &[], &[], &long_business, today)).unwrap();
     std::fs::write(out.join("long-price-check.rust.pdf"), price_check::render(&items[..5], &long_business, today)).unwrap();
     let data = DocumentData {
-        number: "INV-0100".into(), date: "2026-11-30".into(), due_date: "2026-12-30".into(), currency: "USD".into(),
+        number: "INV-0100".into(), date: "2026-11-30".into(), due_date: "2026-12-30".into(), currency: currency(&Value::from("USD")),
         items: vec![Line::item("Camera", 2.0, 100.0)], subtotal: 200.0, tax: 30.0, total: 230.0,
         status: "sent".into(), site: "Main office".into(), ..Default::default()
     };

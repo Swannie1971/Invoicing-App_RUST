@@ -22,14 +22,20 @@ pub fn clear_temp() {
 }
 
 /// Opens a file with its usual program (the PDF viewer for a PDF).
-fn shell_open(path: &std::path::Path) -> Result<(), String> {
+fn shell_open(path: &std::path::Path) -> bool {
     use windows_sys::Win32::UI::Shell::ShellExecuteW;
     use windows_sys::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
     let wide = |s: &str| s.encode_utf16().chain([0]).collect::<Vec<u16>>();
     let (verb, file) = (wide("open"), wide(&path.display().to_string()));
     let result = unsafe { ShellExecuteW(std::ptr::null_mut(), verb.as_ptr(), file.as_ptr(), std::ptr::null(), std::ptr::null(), SW_SHOWNORMAL) };
     // ShellExecute returns a value above 32 on success
-    if result as usize > 32 { Ok(()) } else { Err("Windows couldn't open the PDF. Is a PDF viewer installed?".into()) }
+    result as usize > 32
+}
+
+/// Opens a folder in File Explorer.
+pub fn open_folder(path: &std::path::Path) -> Result<(), String> {
+    let _ = std::fs::create_dir_all(path);
+    if shell_open(path) { Ok(()) } else { Err(format!("Windows couldn't open {}", path.display())) }
 }
 
 /// Shows a PDF in the PDF viewer (via a temporary copy).
@@ -38,7 +44,7 @@ pub fn open_pdf(pdf: &Pdf) -> Result<(), String> {
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     let file = dir.join(&pdf.file_name);
     std::fs::write(&file, &pdf.bytes).map_err(|e| format!("Couldn't write the PDF: {e}"))?;
-    shell_open(&file)
+    if shell_open(&file) { Ok(()) } else { Err("Windows couldn't open the PDF. Is a PDF viewer installed?".into()) }
 }
 
 /// Asks where to save a file, and saves it. Returns where, or None if cancelled.

@@ -93,15 +93,7 @@ pub struct InvoicingApp {
     notices: Vec<Notice>,
     /// When the user last did anything, for auto-lock.
     last_activity: Instant,
-    clients: views::clients::ClientsPage,
-    products: views::products::ProductsPage,
-    invoices: views::invoices::InvoicesPage,
-    payments: views::payments::PaymentsPage,
-    credit_notes: views::credit_notes::CreditNotesPage,
-    quotes: views::quotes::QuotesPage,
-    recurring: views::recurring::RecurringPage,
-    dashboard: views::dashboard::DashboardPage,
-    reports: views::reports::ReportsPage,
+    pages: Pages,
     /// The page shown last frame: switching pages re-reads their lists.
     last_nav: Nav,
     /// When the app started (for the debug screenshot mode).
@@ -122,15 +114,7 @@ impl InvoicingApp {
             mode,
             notices: Vec::new(),
             last_activity: Instant::now(),
-            clients: Default::default(),
-            products: Default::default(),
-            invoices: Default::default(),
-            payments: Default::default(),
-            credit_notes: Default::default(),
-            quotes: Default::default(),
-            recurring: Default::default(),
-            dashboard: Default::default(),
-            reports: Default::default(),
+            pages: Pages::default(),
             last_nav: Nav::Dashboard,
             started: Instant::now(),
         };
@@ -167,19 +151,24 @@ impl InvoicingApp {
                 self.unlocked(db, Some("Imported 2 clients, 6 invoices, 1 quote and 3 pictures from the Invoicing App.".into()), ctx);
                 self.nav = nav;
                 if form == "form" {
-                    self.clients.debug_open_form();
-                    self.products.debug_open_form();
+                    self.pages.clients.debug_open_form();
+                    self.pages.products.debug_open_form();
                     if let Mode::Unlocked(s) = &self.mode {
-                        self.invoices.debug_open_form(s);
-                        self.payments.debug_open_form(s);
-                        self.credit_notes.debug_open_form(s);
-                        self.quotes.debug_open_form(s);
-                        self.recurring.debug_open_form(s);
+                        self.pages.invoices.debug_open_form(s);
+                        self.pages.payments.debug_open_form(s);
+                        self.pages.credit_notes.debug_open_form(s);
+                        self.pages.quotes.debug_open_form(s);
+                        self.pages.recurring.debug_open_form(s);
                     }
                 }
                 if form == "convert" {
                     if let Mode::Unlocked(s) = &self.mode {
-                        self.quotes.debug_open_convert(s);
+                        self.pages.quotes.debug_open_convert(s);
+                    }
+                }
+                if form == "restore" {
+                    if let Mode::Unlocked(s) = &self.mode {
+                        self.pages.settings.debug_open_restore(s);
                     }
                 }
                 return;
@@ -223,15 +212,7 @@ impl InvoicingApp {
         self.mode = Mode::Locked(LockView::first(&self.dir, &self.settings.last_username));
         self.notices.clear();
         // Nothing of the data is kept: page caches and opened PDFs go too
-        self.clients = Default::default();
-        self.products = Default::default();
-        self.invoices = Default::default();
-        self.payments = Default::default();
-        self.credit_notes = Default::default();
-        self.quotes = Default::default();
-        self.recurring = Default::default();
-        self.dashboard = Default::default();
-        self.reports = Default::default();
+        self.pages = Pages::default();
         views::common::clear_temp();
     }
 
@@ -328,29 +309,6 @@ impl InvoicingApp {
         if let Some(i) = dismiss {
             self.notices.remove(i);
         }
-    }
-
-    /// Settings page (for now: auto-lock and where the data is; the rest comes later).
-    fn settings_page(ui: &mut Ui, settings: &mut AppSettings, dir: &DataDir) {
-        ui.heading("Settings");
-        ui.add_space(theme::GAP);
-        theme::card_frame().show(ui, |ui| {
-            ui.set_width(ui.available_width());
-            widgets::section_title(ui, icon::LOCK, "Security");
-            let mut minutes = settings.auto_lock_minutes;
-            ui.horizontal(|ui| {
-                ui.label("Lock after");
-                ui.add(egui::DragValue::new(&mut minutes).range(0..=240).suffix(" min"));
-                ui.label(RichText::new("idle (0 = never)").color(theme::MUTED));
-            });
-            if minutes != settings.auto_lock_minutes {
-                settings.auto_lock_minutes = minutes;
-                let _ = settings.save(dir);
-            }
-            ui.add_space(8.0);
-            ui.label(RichText::new(widgets::spaced("Data folder")).font(theme::strong(11.0)).color(theme::FAINT));
-            ui.add(egui::Label::new(RichText::new(dir.root.display().to_string()).monospace()).wrap());
-        });
     }
 }
 
@@ -516,42 +474,80 @@ impl eframe::App for InvoicingApp {
             .frame(egui::Frame::new().fill(theme::BG).inner_margin(Margin::symmetric(28, 22)))
             .show(ui, |ui| {
                 self.notice_bar(ui);
+                let mut renamed = None;
                 let Mode::Unlocked(session) = &self.mode else { return };
                 // Another page may have changed things: lists are read again on arrival
                 if self.nav != self.last_nav {
                     self.last_nav = self.nav;
-                    self.clients.refresh();
-                    self.products.refresh();
-                    self.invoices.refresh();
-                    self.payments.refresh();
-                    self.credit_notes.refresh();
-                    self.quotes.refresh();
-                    self.recurring.refresh();
-                    self.dashboard.refresh();
-                    self.reports.refresh();
+                    self.pages.refresh();
                 }
                 match self.nav {
-                    Nav::Settings => Self::settings_page(ui, &mut self.settings, &self.dir),
-                    Nav::Clients => self.clients.show(ui, session, &mut self.notices),
-                    Nav::Products => self.products.show(ui, session, &mut self.notices),
-                    Nav::Invoices => self.invoices.show(ui, session, &mut self.settings, &mut self.notices),
-                    Nav::Payments => self.payments.show(ui, session, &mut self.notices),
-                    Nav::CreditNotes => self.credit_notes.show(ui, session, &mut self.notices),
-                    Nav::Quotes => self.quotes.show(ui, session, &mut self.settings, &mut self.notices),
-                    Nav::Recurring => self.recurring.show(ui, session, &mut self.settings, &mut self.notices),
-                    Nav::Dashboard => self.dashboard.show(ui, session, &mut self.notices),
-                    Nav::Reports => self.reports.show(ui, session, &mut self.notices),
+                    Nav::Settings => match self.pages.settings.show(ui, session, &mut self.settings, &mut self.notices) {
+                        views::settings::Outcome::Nothing => {}
+                        views::settings::Outcome::Restored => self.pages = Pages::default(),
+                        views::settings::Outcome::LoginChanged(name) => {
+                            self.settings.last_username = name.clone();
+                            let _ = self.settings.save(&self.dir);
+                            renamed = Some(name);
+                        }
+                    },
+                    Nav::Business => self.pages.business.show(ui, session, &mut self.notices),
+                    Nav::Clients => self.pages.clients.show(ui, session, &mut self.notices),
+                    Nav::Products => self.pages.products.show(ui, session, &mut self.notices),
+                    Nav::Invoices => self.pages.invoices.show(ui, session, &mut self.settings, &mut self.notices),
+                    Nav::Payments => self.pages.payments.show(ui, session, &mut self.notices),
+                    Nav::CreditNotes => self.pages.credit_notes.show(ui, session, &mut self.notices),
+                    Nav::Quotes => self.pages.quotes.show(ui, session, &mut self.settings, &mut self.notices),
+                    Nav::Recurring => self.pages.recurring.show(ui, session, &mut self.settings, &mut self.notices),
+                    Nav::Dashboard => self.pages.dashboard.show(ui, session, &mut self.notices),
+                    Nav::Reports => self.pages.reports.show(ui, session, &mut self.notices),
                     nav => views::placeholder(ui, nav),
                 }
-                match self.invoices.request.take() {
+                match self.pages.invoices.request.take() {
                     Some(views::invoices::Request::IssueCreditNote(id)) => {
                         self.nav = Nav::CreditNotes;
                         self.last_nav = Nav::CreditNotes;
-                        self.credit_notes.refresh();
-                        self.credit_notes.issue_for(session, &id, &mut self.notices);
+                        self.pages.credit_notes.refresh();
+                        self.pages.credit_notes.issue_for(session, &id, &mut self.notices);
                     }
                     None => {}
                 }
+                if let (Some(name), Mode::Unlocked(session)) = (renamed, &mut self.mode) {
+                    session.username = name;
+                }
             });
+    }
+}
+
+/// The pages, each keeping what it has read until it's asked to read again.
+#[derive(Default)]
+struct Pages {
+    dashboard: views::dashboard::DashboardPage,
+    clients: views::clients::ClientsPage,
+    products: views::products::ProductsPage,
+    quotes: views::quotes::QuotesPage,
+    invoices: views::invoices::InvoicesPage,
+    payments: views::payments::PaymentsPage,
+    credit_notes: views::credit_notes::CreditNotesPage,
+    recurring: views::recurring::RecurringPage,
+    reports: views::reports::ReportsPage,
+    business: views::business::BusinessPage,
+    settings: views::settings::SettingsPage,
+}
+
+impl Pages {
+    /// Lists are read again (another page may have changed things).
+    fn refresh(&mut self) {
+        self.dashboard.refresh();
+        self.clients.refresh();
+        self.products.refresh();
+        self.quotes.refresh();
+        self.invoices.refresh();
+        self.payments.refresh();
+        self.credit_notes.refresh();
+        self.recurring.refresh();
+        self.reports.refresh();
+        self.business.refresh();
+        self.settings.refresh();
     }
 }

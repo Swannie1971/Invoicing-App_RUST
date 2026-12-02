@@ -180,6 +180,11 @@ impl Database {
         Ok(uploads)
     }
 
+    /// True if `password` is the current login's password.
+    pub fn check_password(&self, password: &str) -> bool {
+        self.vault.check_password(password)
+    }
+
     /// Changes the login (username and password) and saves.
     pub fn set_login(&mut self, username: &str, password: &str) -> Result<(), DbError> {
         self.vault.set_login(username, password)?;

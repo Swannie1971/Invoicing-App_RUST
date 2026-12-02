@@ -1,5 +1,6 @@
 //! The pages. Each gets its own module in phase 4; until then they show a placeholder.
 
+pub mod business;
 pub mod clients;
 pub mod common;
 pub mod credit_notes;
@@ -12,6 +13,7 @@ pub mod products;
 pub mod quotes;
 pub mod recurring;
 pub mod reports;
+pub mod settings;
 
 use egui::{RichText, Ui};
 

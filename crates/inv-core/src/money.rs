@@ -45,21 +45,55 @@ pub fn fixed_2(x: f64) -> f64 {
     to_fixed_2(x).parse().unwrap_or(0.0)
 }
 
-/// Currencies the business can choose (Business Info). Reference: `CURRENCY_SYMBOLS`.
-pub const CURRENCIES: [(&str, &str); 2] = [("ZAR", "R"), ("USD", "$")];
+/// Currencies the business can choose (Business Info): (code, symbol, name). The original had
+/// only ZAR and USD (`CURRENCY_SYMBOLS`); DN Invoicing adds more. Symbols are ones the PDFs'
+/// built-in fonts can print (WinAnsi), so e.g. the rupee is "Rs" and the naira "NGN".
+/// Letter symbols end in a space where they'd otherwise run into the number.
+pub const CURRENCIES: [(&str, &str, &str); 30] = [
+    ("ZAR", "R", "South African Rand"),
+    ("USD", "$", "US Dollar"),
+    ("EUR", "\u{20AC}", "Euro"),
+    ("GBP", "\u{A3}", "British Pound"),
+    ("AUD", "A$", "Australian Dollar"),
+    ("CAD", "C$", "Canadian Dollar"),
+    ("NZD", "NZ$", "New Zealand Dollar"),
+    ("CHF", "CHF ", "Swiss Franc"),
+    ("SEK", "kr ", "Swedish Krona"),
+    ("NOK", "kr ", "Norwegian Krone"),
+    ("DKK", "kr ", "Danish Krone"),
+    ("PLN", "PLN ", "Polish Zloty"),
+    ("INR", "Rs ", "Indian Rupee"),
+    ("CNY", "\u{A5}", "Chinese Yuan"),
+    ("SGD", "S$", "Singapore Dollar"),
+    ("HKD", "HK$", "Hong Kong Dollar"),
+    ("MYR", "RM", "Malaysian Ringgit"),
+    ("PHP", "PHP ", "Philippine Peso"),
+    ("AED", "AED ", "UAE Dirham"),
+    ("SAR", "SAR ", "Saudi Riyal"),
+    ("ILS", "ILS ", "Israeli Shekel"),
+    ("BRL", "R$", "Brazilian Real"),
+    ("MXN", "MX$", "Mexican Peso"),
+    ("NAD", "N$", "Namibian Dollar"),
+    ("BWP", "P", "Botswana Pula"),
+    ("ZMW", "K", "Zambian Kwacha"),
+    ("KES", "KSh ", "Kenyan Shilling"),
+    ("NGN", "NGN ", "Nigerian Naira"),
+    ("GHS", "GHS ", "Ghanaian Cedi"),
+    ("MUR", "Rs ", "Mauritian Rupee"),
+];
 pub const DEFAULT_CURRENCY: &str = "ZAR";
 
 pub fn is_supported_currency(code: &str) -> bool {
-    CURRENCIES.iter().any(|(c, _)| *c == code)
+    CURRENCIES.iter().any(|(c, _, _)| *c == code)
 }
 
 /// The symbol for a currency code; unknown codes get the default currency's symbol.
 pub fn currency_symbol(code: &str) -> &'static str {
     CURRENCIES
         .iter()
-        .find(|(c, _)| *c == code)
-        .or_else(|| CURRENCIES.iter().find(|(c, _)| *c == DEFAULT_CURRENCY))
-        .map(|(_, s)| *s)
+        .find(|(c, _, _)| *c == code)
+        .or_else(|| CURRENCIES.iter().find(|(c, _, _)| *c == DEFAULT_CURRENCY))
+        .map(|(_, s, _)| *s)
         .unwrap_or("R")
 }
 
@@ -121,8 +155,11 @@ mod tests {
         assert_eq!(format_currency(1234.5, "ZAR"), "R1234.50");
         assert_eq!(format_currency(-120.0, "USD"), "-$120.00");
         assert_eq!(format_currency(-0.004, "USD"), "$0.00");
-        assert_eq!(format_currency(5.0, "EUR"), "R5.00");
+        assert_eq!(format_currency(5.0, "XYZ"), "R5.00");
         assert!(is_supported_currency("USD"));
-        assert!(!is_supported_currency("EUR"));
+        assert!(!is_supported_currency("XYZ"));
+        assert_eq!(format_currency(5.0, "EUR"), "\u{20AC}5.00");
+        assert_eq!(format_currency(-12.5, "GBP"), "-\u{A3}12.50");
+        assert_eq!(format_currency(1000.0, "CHF"), "CHF 1000.00");
     }
 }

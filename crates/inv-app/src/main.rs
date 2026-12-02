@@ -26,6 +26,10 @@ fn main() -> eframe::Result {
     if let Some(pos) = placement.position {
         viewport = viewport.with_position(pos);
     }
+    // Opens maximized; the size above is what "Restore down" goes back to
+    if placement.maximized {
+        viewport = viewport.with_maximized(true);
+    }
     if let Some(icon) = icon {
         viewport = viewport.with_icon(icon);
     }
@@ -60,19 +64,20 @@ struct Placement {
     size: egui::Vec2,
     min_size: egui::Vec2,
     position: Option<egui::Pos2>,
+    maximized: bool,
 }
 
 /// Fits the window inside the primary monitor's work area (the screen minus the taskbar) and
 /// centres it there. At 150% scaling on a 1600 px tall laptop screen the preferred 920 pt height
 /// alone would run under the taskbar, so the size is capped at 94% of the work area.
 fn startup_placement() -> Placement {
-    let fallback = Placement { size: PREFERRED, min_size: MINIMUM, position: None };
+    let fallback = Placement { size: PREFERRED, min_size: MINIMUM, position: None, maximized: true };
     // DN_SHOT screenshots: always the same size, whatever the screen.
     #[cfg(debug_assertions)]
     if std::env::var_os("DN_SHOT").is_some() {
         // DN_SHOT_HEIGHT: a taller window, to see the whole of a long page
         let height = std::env::var("DN_SHOT_HEIGHT").ok().and_then(|v| v.parse::<f32>().ok()).unwrap_or(800.0);
-        return Placement { size: egui::vec2(1280.0, height), min_size: MINIMUM, position: Some(egui::pos2(0.0, 0.0)) };
+        return Placement { size: egui::vec2(1280.0, height), min_size: MINIMUM, position: Some(egui::pos2(0.0, 0.0)), maximized: false };
     }
     let Some((work, scale)) = primary_work_area() else { return fallback };
 
@@ -86,7 +91,7 @@ fn startup_placement() -> Placement {
     let min_size = egui::vec2(MINIMUM.x.min(w), MINIMUM.y.min(h));
     let x = wx + (ww - w) / 2.0 - INVISIBLE_BORDER;
     let y = wy + (wh - (h + FRAME_CHROME_H)) / 2.0;
-    Placement { size, min_size, position: Some(egui::pos2(x.max(wx - INVISIBLE_BORDER), y.max(wy))) }
+    Placement { size, min_size, position: Some(egui::pos2(x.max(wx - INVISIBLE_BORDER), y.max(wy))), maximized: true }
 }
 
 /// (left, top, width, height) of the primary work area in physical pixels, and the DPI scale.

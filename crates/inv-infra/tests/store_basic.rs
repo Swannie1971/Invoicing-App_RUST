@@ -148,7 +148,7 @@ fn business_info_checks_and_saves() {
         i
     };
     for (broken, message) in [
-        (bad(&|i| i.currency = "EUR".into()), "Unsupported currency"),
+        (bad(&|i| i.currency = "XYZ".into()), "Unsupported currency"),
         (bad(&|i| i.date_format = "DD.MM.YYYY".into()), "Unknown date format"),
         (bad(&|i| i.payment_terms_days = 400), "Payment terms and quote validity must be whole days, 0 to 365"),
         (bad(&|i| i.credit_next_number = 0), "Next numbers must be whole numbers of 1 or more"),

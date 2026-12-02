@@ -70,7 +70,11 @@ fn recovery_key_resets_the_password() {
 fn changing_the_username_and_password() {
     let dir = tempfile::tempdir().unwrap();
     let (path, mut db, recovery) = new_db(dir.path());
+    assert!(db.check_password("correct horse battery"));
+    assert!(!db.check_password("wrong"));
     db.set_login("Office", "second password").unwrap();
+    assert!(db.check_password("second password"));
+    assert!(!db.check_password("correct horse battery"));
     drop(db);
     assert!(wrong_login(Database::unlock(&path, "Owner", "correct horse battery")));
     assert!(Database::unlock(&path, "office", "second password").is_ok());

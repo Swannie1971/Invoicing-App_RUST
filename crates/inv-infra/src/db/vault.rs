@@ -283,6 +283,19 @@ impl Vault {
         Ok(key)
     }
 
+    /// True if `password` is the current login's password (checked against its key slot only,
+    /// so nothing is decrypted). Used before changing the login.
+    pub fn check_password(&self, password: &str) -> bool {
+        self.header.slots.iter().filter(|s| s.kind == "password").any(|slot| {
+            let Ok(salt) = unhex(&slot.salt) else { return false };
+            let Ok(kek) = self.header.kdf.derive(password.as_bytes(), &salt) else { return false };
+            let (Ok(nonce), Ok(wrapped)) = (unhex(&slot.nonce), unhex(&slot.wrapped)) else { return false };
+            let Ok(nonce) = xnonce(&nonce) else { return false };
+            let aad = slot_aad(slot);
+            cipher(&kek).decrypt(&nonce, Payload { msg: &wrapped, aad: aad.as_bytes() }).map(|mut k| k.zeroize()).is_ok()
+        })
+    }
+
     /// The current login name.
     pub fn username(&self) -> Option<&str> {
         self.header.slots.iter().find(|s| s.kind == "password").and_then(|s| s.username.as_deref())

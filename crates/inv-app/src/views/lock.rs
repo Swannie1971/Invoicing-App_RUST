@@ -130,7 +130,7 @@ fn password_rows(ui: &mut Ui, id: &str, password: &mut String, confirm: &mut Str
     enter
 }
 
-fn check_password(password: &str, confirm: &str) -> Result<(), String> {
+pub fn check_password(password: &str, confirm: &str) -> Result<(), String> {
     if password.chars().count() < MIN_PASSWORD {
         return Err(format!("The password must be at least {MIN_PASSWORD} characters"));
     }
@@ -305,7 +305,7 @@ fn recover(ui: &mut Ui, dir: &DataDir, key: &mut String, password: &mut String, 
 }
 
 /// Returns true once the user has confirmed and pressed Continue.
-fn show_key(ui: &mut Ui, key: &Zeroizing<String>, saved: &mut bool) -> bool {
+pub fn show_key(ui: &mut Ui, key: &Zeroizing<String>, saved: &mut bool) -> bool {
     ui.label(RichText::new("Your recovery key").font(theme::strong(18.0)));
     ui.label(RichText::new("If you ever forget your password, this key is the only way back into your data. Nobody else can recover it, including us. Print it or write it down, and keep it somewhere safe, away from this PC.").color(theme::MUTED));
     ui.add_space(12.0);
