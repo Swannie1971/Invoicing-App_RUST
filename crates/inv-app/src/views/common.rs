@@ -291,3 +291,21 @@ mod tests {
         assert!(!matches("bob", &["Alice"]));
     }
 }
+
+/// A date picker button for a chrono date (egui's picker works with jiff dates), showing the
+/// date in the business's date format.
+pub fn date_picker(ui: &mut Ui, date: &mut chrono::NaiveDate, id: &str, date_format: &str) -> egui::Response {
+    use chrono::Datelike;
+    let format = match date_format {
+        "MM/DD/YYYY" => "%m/%d/%Y",
+        "DD/MM/YYYY" => "%d/%m/%Y",
+        "MMM D, YYYY" => "%b %-d, %Y",
+        _ => "%Y/%m/%d",
+    };
+    let mut d = jiff::civil::Date::new(date.year() as i16, date.month() as i8, date.day() as i8).unwrap_or_default();
+    let r = ui.add(egui_extras::DatePickerButton::new(&mut d).id_salt(id).format(format));
+    if let Some(n) = chrono::NaiveDate::from_ymd_opt(d.year() as i32, d.month() as u32, d.day() as u32) {
+        *date = n;
+    }
+    r
+}

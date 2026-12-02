@@ -95,6 +95,7 @@ pub struct InvoicingApp {
     last_activity: Instant,
     clients: views::clients::ClientsPage,
     products: views::products::ProductsPage,
+    invoices: views::invoices::InvoicesPage,
     /// When the app started (for the debug screenshot mode).
     #[cfg_attr(not(debug_assertions), allow(dead_code))]
     started: Instant,
@@ -115,6 +116,7 @@ impl InvoicingApp {
             last_activity: Instant::now(),
             clients: Default::default(),
             products: Default::default(),
+            invoices: Default::default(),
             started: Instant::now(),
         };
         #[cfg(debug_assertions)]
@@ -152,6 +154,9 @@ impl InvoicingApp {
                 if form == "form" {
                     self.clients.debug_open_form();
                     self.products.debug_open_form();
+                    if let Mode::Unlocked(s) = &self.mode {
+                        self.invoices.debug_open_form(s);
+                    }
                 }
                 return;
             }
@@ -196,6 +201,7 @@ impl InvoicingApp {
         // Nothing of the data is kept: page caches and opened PDFs go too
         self.clients = Default::default();
         self.products = Default::default();
+        self.invoices = Default::default();
         views::common::clear_temp();
     }
 
@@ -369,6 +375,30 @@ fn debug_seed(db: &mut inv_infra::db::Database) {
         ] {
             services::create(tx, &services::ServiceInput { name: name.into(), description: desc.into(), rate, unit: unit.into(), cost })?;
         }
+        // Invoices in different states
+        use inv_core::invoices::InvoiceStatus;
+        use inv_core::lines::Line;
+        use inv_infra::store::{invoices, payments};
+        let today = chrono::Local::now().date_naive();
+        let ago = |d: i64| inv_core::dates::iso(inv_core::dates::add_days(today, -d));
+        let all = clients::all(tx)?;
+        let jordan = all.iter().find(|c| c.name.starts_with("Jordan")).map(|c| c.id.clone()).unwrap_or_default();
+        let riley = all.iter().find(|c| c.name.starts_with("Riley")).map(|c| c.id.clone()).unwrap_or_default();
+        let mk = |client: &str, date: String, due: String, lines: Vec<Line>, site: &str, status: InvoiceStatus| -> inv_infra::store::Result<String> {
+            let input = invoices::InvoiceInput { client_id: client.into(), date, due_date: due, items: lines, tax: 0.0, site: site.into(), ..Default::default() };
+            let inv = invoices::create(tx, &input, today)?;
+            if status != InvoiceStatus::Draft {
+                invoices::set_status(tx, &inv.id, status)?;
+            }
+            Ok(inv.id)
+        };
+        let late = mk(&jordan, ago(45), ago(15), vec![Line::item("4K dome camera", 6.0, 249.99), Line::item("Installation labour", 7.5, 85.0)], "Warehouse B - loading dock", InvoiceStatus::Sent)?;
+        payments::create(tx, &payments::PaymentInput { invoice_id: late, amount: 500.0, payment_date: ago(10), ..Default::default() }, today)?;
+        let paid = mk(&riley, ago(30), ago(0), vec![Line::item("NVR 16-channel", 1.0, 689.0)], "", InvoiceStatus::Sent)?;
+        payments::create(tx, &payments::PaymentInput { invoice_id: paid, amount: 689.0, payment_date: ago(5), ..Default::default() }, today)?;
+        mk(&jordan, ago(2), inv_core::dates::iso(inv_core::dates::add_days(today, 28)), vec![Line::item("Cat6 outdoor cable", 120.0, 1.85)], "", InvoiceStatus::Draft)?;
+        mk(&riley, ago(6), inv_core::dates::iso(inv_core::dates::add_days(today, 24)), vec![Line::item("Installation labour", 4.0, 85.0), Line::percent_discount("Loyalty", 10.0)], "Main office", InvoiceStatus::Sent)?;
+        invoices::mark_overdue(tx, today)?;
         Ok(())
     });
 }
@@ -435,6 +465,7 @@ impl eframe::App for InvoicingApp {
                     Nav::Settings => self.settings_page(ui),
                     Nav::Clients => self.clients.show(ui, session, &mut self.notices),
                     Nav::Products => self.products.show(ui, session, &mut self.notices),
+                    Nav::Invoices => self.invoices.show(ui, session, &mut self.settings, &mut self.notices),
                     nav => views::placeholder(ui, nav),
                 }
             });

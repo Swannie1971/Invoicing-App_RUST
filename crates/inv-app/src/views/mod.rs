@@ -2,6 +2,8 @@
 
 pub mod clients;
 pub mod common;
+pub mod invoices;
+pub mod lines;
 pub mod lock;
 pub mod products;
 

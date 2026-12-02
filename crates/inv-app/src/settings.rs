@@ -12,11 +12,14 @@ pub struct AppSettings {
     pub auto_lock_minutes: u32,
     /// The login name last used, to fill in on the lock screen.
     pub last_username: String,
+    /// Show the cost column and profit in invoice and quote forms (off by default: a client
+    /// may be looking at the screen).
+    pub show_costs: bool,
 }
 
 impl Default for AppSettings {
     fn default() -> Self {
-        Self { auto_lock_minutes: 15, last_username: String::new() }
+        Self { auto_lock_minutes: 15, last_username: String::new(), show_costs: false }
     }
 }
 

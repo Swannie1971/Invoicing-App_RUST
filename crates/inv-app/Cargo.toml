@@ -12,10 +12,11 @@ path = "src/main.rs"
 chrono = "0.4.45"
 eframe = "0.37.0"
 egui = "0.37.0"
-egui_extras = { version = "0.37.0", features = ["image"] }
+egui_extras = { version = "0.37.0", features = ["image", "datepicker"] }
 image = { version = "0.25.10", default-features = false, features = ["png", "jpeg"] }
 inv-core = { path = "../inv-core" }
 inv-infra = { path = "../inv-infra" }
+jiff = { version = "0.2.46", default-features = false, features = ["std"] }
 rfd = "0.18.0"
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.154"
