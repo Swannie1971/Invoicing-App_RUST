@@ -94,6 +94,8 @@ pub struct InvoicingApp {
     /// When the user last did anything, for auto-lock.
     last_activity: Instant,
     pages: Pages,
+    /// Self-update: checked at startup (release builds), offered in a dialog.
+    updater: views::app_update::Updater,
     /// The page shown last frame: switching pages re-reads their lists.
     last_nav: Nav,
     /// When the app started (for the debug screenshot mode).
@@ -115,9 +117,14 @@ impl InvoicingApp {
             notices: Vec::new(),
             last_activity: Instant::now(),
             pages: Pages::default(),
+            updater: views::app_update::Updater::new(ctx),
             last_nav: Nav::Dashboard,
             started: Instant::now(),
         };
+        // Debug builds never self-update (and don't ask the update site)
+        if !cfg!(debug_assertions) {
+            app.updater.check();
+        }
         #[cfg(debug_assertions)]
         app.debug_state(ctx);
         let _ = ctx;
@@ -165,6 +172,18 @@ impl InvoicingApp {
                     if let Mode::Unlocked(s) = &self.mode {
                         self.pages.quotes.debug_open_convert(s);
                     }
+                }
+                if form == "update" {
+                    self.updater.set_state(views::app_update::UpdateState {
+                        available: Some(inv_core::app_update::UpdateInfo {
+                            version: "0.2.0".into(),
+                            download_url: "https://devnode.co.za/dn-invoicing/app/DNInvoicing-0.2.0.exe".into(),
+                            size: 9_800_000,
+                            sha256: "0".repeat(64),
+                            notes: "Quotes can now be duplicated. PDFs are made faster.".into(),
+                        }),
+                        ..Default::default()
+                    });
                 }
                 if form == "restore" {
                     if let Mode::Unlocked(s) = &self.mode {
@@ -430,6 +449,23 @@ impl eframe::App for InvoicingApp {
         #[cfg(debug_assertions)]
         self.debug_shot(&ctx);
 
+        match views::app_update::show(ui, &mut self.updater, &self.dir.root) {
+            views::app_update::Action::Nothing => {}
+            views::app_update::Action::Install => {
+                // A backup of the data first, in case the new version misbehaves
+                let backed_up = match &self.mode {
+                    Mode::Unlocked(session) => inv_infra::backups::create(&session.dir, &mut session.db(), chrono::Local::now()).map(|_| ()).map_err(|e| e.to_string()),
+                    Mode::Locked(_) => Ok(()),
+                };
+                match backed_up {
+                    Ok(()) => self.updater.install(),
+                    Err(e) => self.updater.set_status(format!("Couldn't make a backup first, so the update wasn't installed: {e}")),
+                }
+            }
+            // The swap script waits for this process to exit (the data is already saved)
+            views::app_update::Action::Exit => ctx.send_viewport_cmd(egui::ViewportCommand::Close),
+        }
+
         if let Mode::Locked(view) = &mut self.mode {
             let mut unlocked = None;
             egui::CentralPanel::default_margins()
@@ -482,7 +518,7 @@ impl eframe::App for InvoicingApp {
                     self.pages.refresh();
                 }
                 match self.nav {
-                    Nav::Settings => match self.pages.settings.show(ui, session, &mut self.settings, &mut self.notices) {
+                    Nav::Settings => match self.pages.settings.show(ui, session, &mut self.settings, &mut self.updater, &mut self.notices) {
                         views::settings::Outcome::Nothing => {}
                         views::settings::Outcome::Restored => self.pages = Pages::default(),
                         views::settings::Outcome::LoginChanged(name) => {

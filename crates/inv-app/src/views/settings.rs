@@ -64,7 +64,7 @@ impl SettingsPage {
         self.list = None;
     }
 
-    pub fn show(&mut self, ui: &mut Ui, session: &Session, settings: &mut AppSettings, notices: &mut Vec<Notice>) -> Outcome {
+    pub fn show(&mut self, ui: &mut Ui, session: &Session, settings: &mut AppSettings, updater: &mut super::app_update::Updater, notices: &mut Vec<Notice>) -> Outcome {
         let mut outcome = Outcome::Nothing;
         if self.list.is_none() {
             let format = business::get(session.db().conn()).map(|b| b.date_format).unwrap_or_else(|_| "YYYY/MM/DD".into());
@@ -76,6 +76,8 @@ impl SettingsPage {
         let mut backup_now = false;
         let mut restore = None;
         egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
+            card(ui, "Updates", |ui| super::app_update::card_contents(ui, updater));
+
             // Security
             card(ui, "Security", |ui| {
                 let mut minutes = settings.auto_lock_minutes;

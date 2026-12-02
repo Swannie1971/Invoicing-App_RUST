@@ -2,6 +2,7 @@
 //! notes and dates. Pure logic with no database or files, unit-tested against the behaviour of
 //! the original Invoicing App (Bun), which these modules port.
 
+pub mod app_update;
 pub mod credit;
 pub mod csv;
 pub mod dates;

@@ -10,5 +10,6 @@ pub mod mail;
 pub mod paths;
 pub mod pdf;
 pub mod reports;
+pub mod self_update;
 pub mod store;
 pub mod uploads;

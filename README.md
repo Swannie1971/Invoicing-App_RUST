@@ -61,5 +61,5 @@ app icon to `crates/inv-app/assets/` (`logo.png`, and `logo.ico` with sizes 16-2
 | 2 | PDFs: a Rust port of the original's PDFKit drawing. Invoice, quote, credit note, statement and price check, all pixel-identical to the original | **done** |
 | 3 | `inv-infra`: same schema, encrypted database with login and recovery key, all records and rules, uploads, import of an old Invoicing App folder, encrypted backups with restore, PDFs from the database, email (SMTP, editable wording, reminders, recurring auto-send), reports and CSV exports | **done** |
 | 4 | Screens: lock screen and first launch, Dashboard, Clients, Products & services, Quotes (deposits, converting), Invoices, Payments, Credit notes, Recurring invoices, Reports (charts, CSV exports), Business info, Settings (login, recovery key, backups), Help | done |
-| 5 | Self-update, `release.ps1`, first release to devnode | |
+| 5 | Self-update, `release.ps1`, first release to devnode | in progress (code done; first release next) |
 | 6 | Launch: devnode page and free download | |

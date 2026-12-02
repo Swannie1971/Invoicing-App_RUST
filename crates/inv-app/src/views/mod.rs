@@ -1,5 +1,6 @@
 //! The pages, one module each, plus the pieces they share (`common`, `lines`).
 
+pub mod app_update;
 pub mod business;
 pub mod clients;
 pub mod common;
