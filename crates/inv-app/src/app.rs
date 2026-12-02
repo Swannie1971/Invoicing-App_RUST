@@ -93,6 +93,8 @@ pub struct InvoicingApp {
     notices: Vec<Notice>,
     /// When the user last did anything, for auto-lock.
     last_activity: Instant,
+    clients: views::clients::ClientsPage,
+    products: views::products::ProductsPage,
     /// When the app started (for the debug screenshot mode).
     #[cfg_attr(not(debug_assertions), allow(dead_code))]
     started: Instant,
@@ -104,7 +106,17 @@ impl InvoicingApp {
         let settings = AppSettings::load(&dir);
         let mode = Mode::Locked(LockView::first(&dir, &settings.last_username));
         #[cfg_attr(not(debug_assertions), allow(unused_mut))]
-        let mut app = Self { nav: Nav::Dashboard, dir, settings, mode, notices: Vec::new(), last_activity: Instant::now(), started: Instant::now() };
+        let mut app = Self {
+            nav: Nav::Dashboard,
+            dir,
+            settings,
+            mode,
+            notices: Vec::new(),
+            last_activity: Instant::now(),
+            clients: Default::default(),
+            products: Default::default(),
+            started: Instant::now(),
+        };
         #[cfg(debug_assertions)]
         app.debug_state(ctx);
         let _ = ctx;
@@ -129,11 +141,18 @@ impl InvoicingApp {
             "main" => {
                 let path = self.dir.database();
                 let _ = std::fs::remove_file(&path);
-                let (db, _) = inv_infra::db::Database::create_with_kdf(&path, "Owner", "password", inv_infra::db::Kdf::FAST_FOR_TESTS).expect("test database");
-                self.nav = Nav::ALL.into_iter().find(|n| n.title().eq_ignore_ascii_case(page)).unwrap_or(Nav::Dashboard);
+                let (mut db, _) = inv_infra::db::Database::create_with_kdf(&path, "Owner", "password", inv_infra::db::Kdf::FAST_FOR_TESTS).expect("test database");
+                debug_seed(&mut db);
+                // "clients+form" opens the page's Add form too
+                let (page, form) = page.split_once('+').unwrap_or((page, ""));
+                self.nav = Nav::ALL.into_iter().find(|n| n.title().to_lowercase().starts_with(&page.to_lowercase())).unwrap_or(Nav::Dashboard);
                 let nav = self.nav;
                 self.unlocked(db, Some("Imported 2 clients, 6 invoices, 1 quote and 3 pictures from the Invoicing App.".into()), ctx);
                 self.nav = nav;
+                if form == "form" {
+                    self.clients.debug_open_form();
+                    self.products.debug_open_form();
+                }
                 return;
             }
             _ => return,
@@ -174,6 +193,10 @@ impl InvoicingApp {
     pub fn lock(&mut self) {
         self.mode = Mode::Locked(LockView::first(&self.dir, &self.settings.last_username));
         self.notices.clear();
+        // Nothing of the data is kept: page caches and opened PDFs go too
+        self.clients = Default::default();
+        self.products = Default::default();
+        views::common::clear_temp();
     }
 
     fn unlocked(&mut self, db: inv_infra::db::Database, message: Option<String>, ctx: &egui::Context) {
@@ -319,6 +342,44 @@ fn nav_item(ui: &mut Ui, icon: &str, text: &str, selected: bool) -> egui::Respon
     resp.on_hover_cursor(egui::CursorIcon::PointingHand)
 }
 
+/// Debug builds only: sample clients and products for DN_SHOT screenshots.
+#[cfg(debug_assertions)]
+fn debug_seed(db: &mut inv_infra::db::Database) {
+    use inv_infra::store::{business, clients, services};
+    let _ = db.write(|tx| -> inv_infra::store::Result<()> {
+        let mut info = business::get(tx)?;
+        info.name = "Sample Security Co".into();
+        info.currency = "USD".into();
+        info.date_format = "MM/DD/YYYY".into();
+        business::save(tx, &info)?;
+        for (name, email, company, phone) in [
+            ("Jordan Example", "jordan@example.org", "Example Holdings LLC", "(555) 010-2030"),
+            ("Riley Sample", "riley@sample.net", "", "(555) 010-4455"),
+            ("Morgan Test", "morgan@test.example", "Test & Sons", ""),
+        ] {
+            clients::create(tx, &clients::ClientInput { name: name.into(), email: email.into(), company: company.into(), phone: phone.into(), ..Default::default() })?;
+        }
+        let old = clients::create(tx, &clients::ClientInput { name: "Old Customer".into(), email: "old@example.com".into(), ..Default::default() })?;
+        clients::archive(tx, &old.id)?;
+        for (name, desc, rate, unit, cost) in [
+            ("4K dome camera", "Night vision, wall-mount bracket included", 249.99, "each", Some(150.0)),
+            ("Cat6 outdoor cable", "", 1.85, "ft", Some(0.6)),
+            ("Installation labour", "Standard hours", 85.0, "hr", None),
+            ("NVR 16-channel", "With 4 TB surveillance drive", 689.0, "each", Some(410.0)),
+        ] {
+            services::create(tx, &services::ServiceInput { name: name.into(), description: desc.into(), rate, unit: unit.into(), cost })?;
+        }
+        Ok(())
+    });
+}
+
+impl Drop for InvoicingApp {
+    /// Opened PDFs are removed when the app closes.
+    fn drop(&mut self) {
+        views::common::clear_temp();
+    }
+}
+
 impl eframe::App for InvoicingApp {
     fn ui(&mut self, ui: &mut Ui, _frame: &mut eframe::Frame) {
         let ctx = ui.ctx().clone();
@@ -369,8 +430,11 @@ impl eframe::App for InvoicingApp {
             .frame(egui::Frame::new().fill(theme::BG).inner_margin(Margin::symmetric(28, 22)))
             .show(ui, |ui| {
                 self.notice_bar(ui);
+                let Mode::Unlocked(session) = &self.mode else { return };
                 match self.nav {
                     Nav::Settings => self.settings_page(ui),
+                    Nav::Clients => self.clients.show(ui, session, &mut self.notices),
+                    Nav::Products => self.products.show(ui, session, &mut self.notices),
                     nav => views::placeholder(ui, nav),
                 }
             });

@@ -24,9 +24,7 @@ pub struct Notice {
 }
 
 pub struct Session {
-    #[allow(dead_code)] // read by the pages (phase 4 step 2)
     db: Arc<Mutex<Database>>,
-    #[allow(dead_code)]
     pub dir: DataDir,
     pub username: String,
     stop: Arc<AtomicBool>,
@@ -50,9 +48,13 @@ impl Session {
     }
 
     /// The database, for reading or changing records.
-    #[allow(dead_code)]
     pub fn db(&self) -> MutexGuard<'_, Database> {
         self.db.lock().unwrap_or_else(|e| e.into_inner())
+    }
+
+    /// The database, for work done on another thread (e.g. sending an email).
+    pub fn shared_db(&self) -> Arc<Mutex<Database>> {
+        self.db.clone()
     }
 
     /// New notices from the background jobs.

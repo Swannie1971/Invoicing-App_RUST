@@ -1,0 +1,293 @@
+//! Pieces the pages share: opening a PDF in the PDF viewer, saving a file, a confirm dialog and
+//! the email form.
+
+use std::path::PathBuf;
+use std::sync::mpsc::{Receiver, channel};
+
+use egui::{RichText, TextEdit, Ui};
+use inv_core::email::Draft;
+use inv_infra::documents::Pdf;
+
+use crate::session::{Notice, Session};
+use crate::theme;
+
+/// Where opened PDFs go: a folder of our own in %TEMP%, emptied when the app locks or closes
+/// (the PDFs hold the business's data, which is otherwise kept encrypted).
+pub fn temp_dir() -> PathBuf {
+    std::env::temp_dir().join("DN Invoicing")
+}
+
+pub fn clear_temp() {
+    let _ = std::fs::remove_dir_all(temp_dir());
+}
+
+/// Opens a file with its usual program (the PDF viewer for a PDF).
+fn shell_open(path: &std::path::Path) -> Result<(), String> {
+    use windows_sys::Win32::UI::Shell::ShellExecuteW;
+    use windows_sys::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
+    let wide = |s: &str| s.encode_utf16().chain([0]).collect::<Vec<u16>>();
+    let (verb, file) = (wide("open"), wide(&path.display().to_string()));
+    let result = unsafe { ShellExecuteW(std::ptr::null_mut(), verb.as_ptr(), file.as_ptr(), std::ptr::null(), std::ptr::null(), SW_SHOWNORMAL) };
+    // ShellExecute returns a value above 32 on success
+    if result as usize > 32 { Ok(()) } else { Err("Windows couldn't open the PDF. Is a PDF viewer installed?".into()) }
+}
+
+/// Shows a PDF in the PDF viewer (via a temporary copy).
+pub fn open_pdf(pdf: &Pdf) -> Result<(), String> {
+    let dir = temp_dir();
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let file = dir.join(&pdf.file_name);
+    std::fs::write(&file, &pdf.bytes).map_err(|e| format!("Couldn't write the PDF: {e}"))?;
+    shell_open(&file)
+}
+
+/// Asks where to save a file, and saves it. Returns where, or None if cancelled.
+pub fn save_as(file_name: &str, bytes: &[u8], filter_name: &str, extension: &str) -> Result<Option<PathBuf>, String> {
+    let Some(path) = rfd::FileDialog::new().set_file_name(file_name).add_filter(filter_name, &[extension]).save_file() else {
+        return Ok(None);
+    };
+    std::fs::write(&path, bytes).map_err(|e| format!("Couldn't save {}: {e}", path.display()))?;
+    Ok(Some(path))
+}
+
+/// A yes/no question in a dialog.
+pub struct Confirm<T> {
+    pub title: String,
+    pub message: String,
+    pub yes: String,
+    pub danger: bool,
+    /// What to do on "yes".
+    pub action: T,
+}
+
+pub enum Answer<T> {
+    Waiting,
+    No,
+    Yes(T),
+}
+
+impl<T: Clone> Confirm<T> {
+    pub fn new(title: &str, message: impl Into<String>, yes: &str, danger: bool, action: T) -> Self {
+        Self { title: title.into(), message: message.into(), yes: yes.into(), danger, action }
+    }
+
+    pub fn show(&self, ui: &mut Ui) -> Answer<T> {
+        let mut answer = Answer::Waiting;
+        let modal = egui::Modal::new(egui::Id::unique(("confirm", &self.title))).show(ui.ctx(), |ui| {
+            ui.set_width(440.0);
+            ui.label(RichText::new(&self.title).font(theme::strong(17.0)));
+            ui.add_space(8.0);
+            ui.add(egui::Label::new(&self.message).wrap());
+            ui.add_space(14.0);
+            ui.horizontal(|ui| {
+                let text = RichText::new(&self.yes).font(theme::strong(14.0));
+                let text = if self.danger { text.color(theme::RED) } else { text };
+                if ui.button(text).clicked() {
+                    answer = Answer::Yes(self.action.clone());
+                }
+                if ui.button("Cancel").clicked() {
+                    answer = Answer::No;
+                }
+            });
+        });
+        if modal.should_close() && matches!(answer, Answer::Waiting) {
+            answer = Answer::No;
+        }
+        answer
+    }
+}
+
+/// What an email is for, so the form knows how to send it.
+#[derive(Clone, Debug)]
+#[allow(dead_code)] // invoices, quotes, credit notes and reminders: phase 4 steps 3-4
+pub enum EmailFor {
+    Statement { client_id: String },
+    Invoice { id: String },
+    Quote { id: String },
+    CreditNote { id: String },
+    Reminder { id: String },
+}
+
+/// The email form: To, CC, Subject and Message, prefilled from the draft; sends in the
+/// background with a fresh PDF attached.
+pub struct EmailDialog {
+    title: String,
+    what: EmailFor,
+    form: Draft,
+    error: Option<String>,
+    sending: Option<Receiver<Result<String, String>>>,
+}
+
+pub enum EmailResult {
+    Open,
+    Closed,
+    /// Sent, with the message to show.
+    Sent(String),
+}
+
+impl EmailDialog {
+    /// Opens the form with the draft for `what`. An error (e.g. "This client has no sent
+    /// invoices yet") is returned instead of a form.
+    pub fn open(session: &Session, title: &str, what: EmailFor) -> Result<EmailDialog, String> {
+        let today = chrono::Local::now().date_naive();
+        let db = session.db();
+        let conn = db.conn();
+        let draft = match &what {
+            EmailFor::Statement { client_id } => inv_infra::mail::statement_draft(conn, client_id, today),
+            EmailFor::Invoice { id } => inv_infra::mail::invoice_draft(conn, id),
+            EmailFor::Quote { id } => inv_infra::mail::quote_draft(conn, id),
+            EmailFor::CreditNote { id } => inv_infra::mail::credit_note_draft(conn, id),
+            EmailFor::Reminder { id } => inv_infra::mail::reminder_draft(conn, id, today),
+        }
+        .map_err(|e| e.to_string())?;
+        if inv_infra::mail::settings(conn).map_err(|e| e.to_string())?.is_none() {
+            return Err("Fill in the email settings under Business info first".into());
+        }
+        Ok(EmailDialog { title: title.into(), what, form: draft, error: None, sending: None })
+    }
+
+    pub fn show(&mut self, ui: &mut Ui, session: &Session) -> EmailResult {
+        let mut result = EmailResult::Open;
+        // A send in progress: wait for its answer
+        if let Some(rx) = &self.sending {
+            match rx.try_recv() {
+                Ok(Ok(message)) => return EmailResult::Sent(message),
+                Ok(Err(e)) => {
+                    self.error = Some(e);
+                    self.sending = None;
+                }
+                Err(_) => ui.ctx().request_repaint_after(std::time::Duration::from_millis(100)),
+            }
+        }
+        let busy = self.sending.is_some();
+        let modal = egui::Modal::new(egui::Id::unique("email-dialog")).show(ui.ctx(), |ui| {
+            ui.set_width(620.0);
+            ui.label(RichText::new(&self.title).font(theme::strong(18.0)));
+            ui.add_space(10.0);
+            ui.add_enabled_ui(!busy, |ui| {
+                egui::Grid::new("email-form").num_columns(2).spacing([12.0, 9.0]).show(ui, |ui| {
+                    ui.label("To");
+                    ui.add(TextEdit::singleline(&mut self.form.to).desired_width(500.0).hint_text("Separate several addresses with commas"));
+                    ui.end_row();
+                    ui.label("CC");
+                    ui.add(TextEdit::singleline(&mut self.form.cc).desired_width(500.0).hint_text("Optional"));
+                    ui.end_row();
+                    ui.label("Subject");
+                    ui.add(TextEdit::singleline(&mut self.form.subject).desired_width(500.0));
+                    ui.end_row();
+                });
+                ui.add_space(6.0);
+                ui.add(TextEdit::multiline(&mut self.form.message).desired_width(f32::INFINITY).desired_rows(10));
+            });
+            ui.label(RichText::new("The document is attached as a PDF, made fresh when it's sent.").small().color(theme::FAINT));
+            if let Some(e) = &self.error {
+                ui.add_space(6.0);
+                ui.label(RichText::new(e).color(theme::RED));
+            }
+            ui.add_space(10.0);
+            ui.horizontal(|ui| {
+                if busy {
+                    ui.spinner();
+                    ui.label("Sending...");
+                } else {
+                    if ui.button(RichText::new("Send").font(theme::strong(14.0))).clicked() {
+                        self.send(session);
+                    }
+                    if ui.button("Cancel").clicked() {
+                        result = EmailResult::Closed;
+                    }
+                }
+            });
+        });
+        if modal.should_close() && !busy {
+            result = EmailResult::Closed;
+        }
+        result
+    }
+
+    /// Sends in the background (the mail server can take a few seconds).
+    fn send(&mut self, session: &Session) {
+        self.error = None;
+        let (tx, rx) = channel();
+        let db = session.shared_db();
+        let dir = session.dir.clone();
+        let (what, form) = (self.what.clone(), self.form.clone());
+        std::thread::spawn(move || {
+            let today = chrono::Local::now().date_naive();
+            let mut db = db.lock().unwrap_or_else(|e| e.into_inner());
+            let edited = Some(&form);
+            let r = match what {
+                EmailFor::Statement { client_id } => inv_infra::mail::send_statement(&mut db, &dir, &client_id, edited, today),
+                EmailFor::Invoice { id } => inv_infra::mail::send_invoice(&mut db, &dir, &id, edited),
+                EmailFor::Quote { id } => inv_infra::mail::send_quote(&mut db, &dir, &id, edited),
+                EmailFor::CreditNote { id } => inv_infra::mail::send_credit_note(&mut db, &dir, &id, edited),
+                EmailFor::Reminder { id } => inv_infra::mail::send_reminder(&mut db, &dir, &id, edited, today),
+            };
+            let _ = tx.send(r.map_err(|e| e.to_string()));
+        });
+        self.sending = Some(rx);
+    }
+}
+
+/// A green or red message for the notice bar.
+pub fn notice(text: impl Into<String>, is_error: bool) -> Notice {
+    Notice { text: text.into(), is_error }
+}
+
+/// A page title with buttons on the right.
+pub fn page_header(ui: &mut Ui, title: &str, buttons: impl FnOnce(&mut Ui)) {
+    ui.horizontal(|ui| {
+        ui.heading(title);
+        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), buttons);
+    });
+    ui.add_space(theme::GAP);
+}
+
+/// A search box. Returns true if it changed.
+pub fn search_box(ui: &mut Ui, text: &mut String, hint: &str) -> bool {
+    ui.add(TextEdit::singleline(text).hint_text(hint).desired_width(360.0)).changed()
+}
+
+/// Whether any of `fields` contains every word of `query` (ignoring case).
+pub fn matches(query: &str, fields: &[&str]) -> bool {
+    let hay = fields.join(" ").to_lowercase();
+    query.split_whitespace().all(|w| hay.contains(&w.to_lowercase()))
+}
+
+/// An amount as typed: "1234.50", "1 234.50", "1,234.50" or "1234,50". None if it isn't a
+/// number. Blank is None too.
+pub fn parse_amount(text: &str) -> Option<f64> {
+    let t: String = text.trim().chars().filter(|c| !c.is_whitespace()).collect();
+    if t.is_empty() {
+        return None;
+    }
+    let t = match (t.contains('.'), t.matches(',').count()) {
+        (true, _) => t.replace(',', ""),
+        (false, 1) => t.replace(',', "."),
+        (false, _) => t.replace(',', ""),
+    };
+    t.parse::<f64>().ok().filter(|v| v.is_finite())
+}
+
+/// An amount for an input box: "1234.5" -> "1234.50".
+pub fn amount_text(v: f64) -> String {
+    inv_core::money::to_fixed_2(v)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn amounts_as_typed() {
+        assert_eq!(parse_amount("1234.50"), Some(1234.5));
+        assert_eq!(parse_amount(" 1 234,50 "), Some(1234.5));
+        assert_eq!(parse_amount("1,234.50"), Some(1234.5));
+        assert_eq!(parse_amount("12,5"), Some(12.5));
+        assert_eq!(parse_amount("1,234,567"), Some(1234567.0));
+        assert_eq!(parse_amount(""), None);
+        assert_eq!(parse_amount("abc"), None);
+        assert!(matches("ali co", &["Alice", "Acme Co"]));
+        assert!(!matches("bob", &["Alice"]));
+    }
+}

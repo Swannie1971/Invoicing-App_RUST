@@ -1,6 +1,9 @@
 //! The pages. Each gets its own module in phase 4; until then they show a placeholder.
 
+pub mod clients;
+pub mod common;
 pub mod lock;
+pub mod products;
 
 use egui::{RichText, Ui};
 
