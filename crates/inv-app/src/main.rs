@@ -70,7 +70,9 @@ fn startup_placement() -> Placement {
     // DN_SHOT screenshots: always the same size, whatever the screen.
     #[cfg(debug_assertions)]
     if std::env::var_os("DN_SHOT").is_some() {
-        return Placement { size: egui::vec2(1280.0, 800.0), min_size: MINIMUM, position: Some(egui::pos2(0.0, 0.0)) };
+        // DN_SHOT_HEIGHT: a taller window, to see the whole of a long page
+        let height = std::env::var("DN_SHOT_HEIGHT").ok().and_then(|v| v.parse::<f32>().ok()).unwrap_or(800.0);
+        return Placement { size: egui::vec2(1280.0, height), min_size: MINIMUM, position: Some(egui::pos2(0.0, 0.0)) };
     }
     let Some((work, scale)) = primary_work_area() else { return fallback };
 

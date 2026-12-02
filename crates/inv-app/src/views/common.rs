@@ -309,3 +309,21 @@ pub fn date_picker(ui: &mut Ui, date: &mut chrono::NaiveDate, id: &str, date_for
     }
     r
 }
+
+/// A figure in a card: title, big value, and an optional line under it.
+pub fn stat_card(ui: &mut Ui, title: &str, value: &str, sub: Option<&str>) {
+    theme::card_frame().show(ui, |ui| {
+        ui.set_width(ui.available_width());
+        // Room for a two-line note, so a row of cards lines up
+        ui.set_min_height(96.0);
+        // Not justified (ui.columns justifies, which stretches the note's words)
+        ui.with_layout(egui::Layout::top_down(egui::Align::LEFT), |ui| stat_card_contents(ui, title, value, sub));
+    });
+}
+
+fn stat_card_contents(ui: &mut Ui, title: &str, value: &str, sub: Option<&str>) {
+    ui.label(RichText::new(title.to_uppercase()).font(theme::strong(11.0)).color(theme::FAINT));
+    ui.add_space(4.0);
+    ui.label(RichText::new(value).font(theme::strong(22.0)));
+    ui.label(RichText::new(sub.unwrap_or(" ")).small().color(theme::MUTED));
+}

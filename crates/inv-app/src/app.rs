@@ -100,6 +100,8 @@ pub struct InvoicingApp {
     credit_notes: views::credit_notes::CreditNotesPage,
     quotes: views::quotes::QuotesPage,
     recurring: views::recurring::RecurringPage,
+    dashboard: views::dashboard::DashboardPage,
+    reports: views::reports::ReportsPage,
     /// The page shown last frame: switching pages re-reads their lists.
     last_nav: Nav,
     /// When the app started (for the debug screenshot mode).
@@ -127,6 +129,8 @@ impl InvoicingApp {
             credit_notes: Default::default(),
             quotes: Default::default(),
             recurring: Default::default(),
+            dashboard: Default::default(),
+            reports: Default::default(),
             last_nav: Nav::Dashboard,
             started: Instant::now(),
         };
@@ -226,6 +230,8 @@ impl InvoicingApp {
         self.credit_notes = Default::default();
         self.quotes = Default::default();
         self.recurring = Default::default();
+        self.dashboard = Default::default();
+        self.reports = Default::default();
         views::common::clear_temp();
     }
 
@@ -521,6 +527,8 @@ impl eframe::App for InvoicingApp {
                     self.credit_notes.refresh();
                     self.quotes.refresh();
                     self.recurring.refresh();
+                    self.dashboard.refresh();
+                    self.reports.refresh();
                 }
                 match self.nav {
                     Nav::Settings => Self::settings_page(ui, &mut self.settings, &self.dir),
@@ -531,6 +539,8 @@ impl eframe::App for InvoicingApp {
                     Nav::CreditNotes => self.credit_notes.show(ui, session, &mut self.notices),
                     Nav::Quotes => self.quotes.show(ui, session, &mut self.settings, &mut self.notices),
                     Nav::Recurring => self.recurring.show(ui, session, &mut self.settings, &mut self.notices),
+                    Nav::Dashboard => self.dashboard.show(ui, session, &mut self.notices),
+                    Nav::Reports => self.reports.show(ui, session, &mut self.notices),
                     nav => views::placeholder(ui, nav),
                 }
                 match self.invoices.request.take() {
