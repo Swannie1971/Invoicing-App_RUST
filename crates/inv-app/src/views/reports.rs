@@ -4,7 +4,7 @@
 
 use chrono::{Datelike, NaiveDate};
 use egui::{Align, Color32, Layout, RichText, Sense, Ui, pos2, vec2};
-use egui_extras::{Column, TableBuilder};
+use egui_extras::Column;
 use inv_core::csv::js_number;
 use inv_core::dates::{format_date, iso, parse_iso};
 use inv_core::money::format_currency;
@@ -385,7 +385,7 @@ fn cell(ui: &mut Ui, c: &Cell, bold: bool) {
 /// A plain report table; the last row is the total (in bold).
 fn table(ui: &mut Ui, id: &str, heads: &[&str], rows: &[Vec<Cell>], first: f32, others: f32) {
     ui.push_id(id, |ui| {
-        let mut t = TableBuilder::new(ui).striped(true).vscroll(false).column(Column::exact(first));
+        let mut t = super::common::table(ui).striped(true).vscroll(false).column(Column::exact(first));
         for _ in 1..heads.len() {
             t = t.column(Column::exact(others));
         }
@@ -421,7 +421,7 @@ fn outstanding_table(ui: &mut Ui, list: &[Outstanding], total: &Outstanding, cur
     }
     const HEADS: [&str; 5] = ["Not yet due", "1-30 days", "31-60 days", "61-90 days", "90+ days"];
     ui.push_id("outstanding", |ui| {
-        TableBuilder::new(ui)
+        super::common::table(ui)
             .striped(true)
             .vscroll(false)
             .column(Column::remainder().at_least(110.0).clip(true))

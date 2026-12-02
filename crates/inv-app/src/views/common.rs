@@ -237,7 +237,7 @@ impl EmailDialog {
 
 /// A green or red message for the notice bar.
 pub fn notice(text: impl Into<String>, is_error: bool) -> Notice {
-    Notice { text: text.into(), is_error }
+    Notice { text: text.into(), is_error, at: std::time::Instant::now() }
 }
 
 /// A page title with buttons on the right.
@@ -332,4 +332,43 @@ fn stat_card_contents(ui: &mut Ui, title: &str, value: &str, sub: Option<&str>) 
     ui.add_space(4.0);
     ui.label(RichText::new(value).font(theme::strong(22.0)));
     ui.label(RichText::new(sub.unwrap_or(" ")).small().color(theme::MUTED));
+}
+
+/// A list table: rows' contents centred vertically (text, pills and buttons line up), and text
+/// too long for its column cut short with "…" rather than spilling out of the row.
+pub fn table(ui: &mut Ui) -> egui_extras::TableBuilder<'_> {
+    ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Truncate);
+    egui_extras::TableBuilder::new(ui).cell_layout(egui::Layout::left_to_right(egui::Align::Center))
+}
+
+/// The card around a list. If the window is too narrow for the list's columns, it scrolls
+/// sideways instead of running off the edge.
+pub fn list_card(ui: &mut Ui, add: impl FnOnce(&mut Ui)) {
+    theme::card_frame().show(ui, |ui| {
+        egui::ScrollArea::horizontal().id_salt("list-card").auto_shrink([false, true]).show(ui, add);
+    });
+}
+
+/// Lines stacked in a table cell. A single line isn't stacked, so it stays centred like the
+/// rest of the row.
+pub fn stack(ui: &mut Ui, several: bool, add: impl FnOnce(&mut Ui)) {
+    if several {
+        ui.vertical(add);
+    } else {
+        add(ui);
+    }
+}
+
+/// An uploaded picture (`/uploads/<file>`) ready for `egui::Image::new`: read from the uploads
+/// folder once and handed to egui as bytes. None if there's no such file.
+pub fn picture_uri(ctx: &egui::Context, dir: &inv_infra::paths::DataDir, url: &str) -> Option<String> {
+    let path = dir.upload_file(url)?;
+    let name = path.file_name()?.to_string_lossy().into_owned();
+    // The file name is unique per picture (a new upload gets a new name), so it can key the cache
+    let uri = format!("bytes://uploads/{name}");
+    if ctx.try_load_bytes(&uri).is_err() {
+        let bytes = std::fs::read(&path).ok()?;
+        ctx.include_bytes(uri.clone(), bytes);
+    }
+    Some(uri)
 }

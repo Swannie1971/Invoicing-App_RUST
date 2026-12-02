@@ -107,6 +107,14 @@ impl InvoicingApp {
     pub fn new(ctx: &egui::Context) -> Self {
         let dir = DataDir::default_location();
         let settings = AppSettings::load(&dir);
+        theme::set_hover_accent(ctx, &settings.hover_colour);
+        // Debug builds only: DN_SHOT_HOVER=<colour> draws every button as if the mouse were over
+        // it, to see the hover colour in a screenshot.
+        #[cfg(debug_assertions)]
+        if let Ok(key) = std::env::var("DN_SHOT_HOVER") {
+            theme::set_hover_accent(ctx, &key);
+            ctx.all_styles_mut(|s| s.visuals.widgets.inactive = s.visuals.widgets.hovered);
+        }
         let mode = Mode::Locked(LockView::first(&dir, &settings.last_username));
         #[cfg_attr(not(debug_assertions), allow(unused_mut))]
         let mut app = Self {
@@ -151,6 +159,12 @@ impl InvoicingApp {
                 let _ = std::fs::remove_file(&path);
                 let (mut db, _) = inv_infra::db::Database::create_with_kdf(&path, "Owner", "password", inv_infra::db::Kdf::FAST_FOR_TESTS).expect("test database");
                 debug_seed(&mut db);
+                // Pictures, to check they show: the app's own logo as the business logo and a product picture
+                let png: &[u8] = include_bytes!("../assets/logo.png");
+                let _ = inv_infra::uploads::set_logo(&self.dir, &mut db, Some(png));
+                if let Some(first) = inv_infra::store::services::all(db.conn()).ok().and_then(|l| l.into_iter().next()) {
+                    let _ = inv_infra::uploads::set_service_picture(&self.dir, &mut db, &first.id, Some(png));
+                }
                 // "clients+form" opens the page's Add form too
                 let (page, form) = page.split_once('+').unwrap_or((page, ""));
                 self.nav = Nav::ALL.into_iter().find(|n| n.title().to_lowercase().starts_with(&page.to_lowercase())).unwrap_or(Nav::Dashboard);
@@ -242,7 +256,7 @@ impl InvoicingApp {
         }
         self.notices.clear();
         if let Some(text) = message {
-            self.notices.push(Notice { text, is_error: false });
+            self.notices.push(Notice { text, is_error: false, at: Instant::now() });
         }
         self.nav = Nav::Dashboard;
         self.last_activity = Instant::now();
@@ -309,6 +323,15 @@ impl InvoicingApp {
     }
 
     fn notice_bar(&mut self, ui: &mut Ui) {
+        // Green messages go by themselves after the chosen time; errors stay until dismissed
+        let secs = self.settings.notice_seconds;
+        if secs > 0 {
+            let keep_for = Duration::from_secs(secs as u64);
+            self.notices.retain(|n| n.is_error || n.at.elapsed() < keep_for);
+            if let Some(next) = self.notices.iter().filter(|n| !n.is_error).map(|n| keep_for.saturating_sub(n.at.elapsed())).min() {
+                ui.ctx().request_repaint_after(next);
+            }
+        }
         let mut dismiss = None;
         for (i, n) in self.notices.iter().enumerate() {
             let color = if n.is_error { theme::RED } else { theme::GREEN };

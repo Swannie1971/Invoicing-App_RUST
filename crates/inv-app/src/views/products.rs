@@ -3,7 +3,7 @@
 //! check sheet. As in the original's Services tab.
 
 use egui::{RichText, TextEdit, Ui};
-use egui_extras::{Column, TableBuilder};
+use egui_extras::Column;
 use inv_core::money::format_currency;
 use inv_infra::store::services::{self, Service, ServiceInput};
 use inv_infra::{documents, reports, uploads};
@@ -70,8 +70,8 @@ impl ProductForm {
 }
 
 /// An image the egui image loader can show, from an upload reference.
-fn picture_uri(session: &Session, url: &str) -> Option<String> {
-    session.dir.upload_file(url).filter(|p| p.exists()).map(|p| format!("file://{}", p.display()))
+fn picture_uri(ctx: &egui::Context, session: &Session, url: &str) -> Option<String> {
+    super::common::picture_uri(ctx, &session.dir, url)
 }
 
 impl ProductsPage {
@@ -138,8 +138,8 @@ impl ProductsPage {
     fn table(&mut self, ui: &mut Ui, session: &Session, shown: &[&Service], currency: &str) {
         let mut edit = None;
         let mut delete = None;
-        theme::card_frame().show(ui, |ui| {
-            TableBuilder::new(ui)
+        super::common::list_card(ui, |ui| {
+            super::common::table(ui)
                 .striped(true)
                 .column(Column::exact(44.0))
                 .column(Column::remainder().at_least(160.0))
@@ -159,7 +159,7 @@ impl ProductsPage {
                     body.rows(40.0, shown.len(), |mut row| {
                         let s = shown[row.index()];
                         row.col(|ui| {
-                            if let Some(uri) = s.image.as_deref().and_then(|u| picture_uri(session, u)) {
+                            if let Some(uri) = s.image.as_deref().and_then(|u| picture_uri(ui.ctx(), session, u)) {
                                 ui.add(egui::Image::new(uri).fit_to_exact_size(egui::vec2(32.0, 32.0)).corner_radius(4));
                             }
                         });
@@ -314,9 +314,9 @@ fn product_form(ui: &mut Ui, session: &Session, form: &mut ProductForm, currency
                 } else {
                     form.current_picture.clone()
                 };
-                match (&form.new_picture, showing.as_deref().and_then(|u| picture_uri(session, u))) {
+                match (&form.new_picture, showing.as_deref().and_then(|u| picture_uri(ui.ctx(), session, u))) {
                     (Some(bytes), _) => {
-                        let uri = format!("bytes://new-picture-{}.img", bytes.len());
+                        let uri = format!("bytes://new-picture-{}", bytes.len());
                         ui.add(egui::Image::from_bytes(uri, bytes.clone()).fit_to_exact_size(egui::vec2(48.0, 48.0)));
                     }
                     (None, Some(uri)) => {

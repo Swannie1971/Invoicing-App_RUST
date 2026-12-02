@@ -4,7 +4,7 @@
 
 use chrono::NaiveDate;
 use egui::{RichText, TextEdit, Ui};
-use egui_extras::{Column, TableBuilder};
+use egui_extras::Column;
 use inv_core::dates::{format_date, format_stored, iso, parse_iso};
 use inv_core::money::format_currency;
 use inv_core::recurring::{Frequency, next_date};
@@ -200,8 +200,8 @@ impl RecurringPage {
                 Delete(String),
             }
             let mut act = None;
-            theme::card_frame().show(ui, |ui| {
-                TableBuilder::new(ui)
+            super::common::list_card(ui, |ui| {
+                super::common::table(ui)
                     .striped(true)
                     .column(Column::remainder().at_least(140.0).clip(true))
                     .column(Column::auto().at_least(130.0))

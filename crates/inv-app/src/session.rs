@@ -21,6 +21,8 @@ use inv_infra::store::recurring;
 pub struct Notice {
     pub text: String,
     pub is_error: bool,
+    /// When it was made: green messages go after `AppSettings::notice_seconds`.
+    pub at: std::time::Instant,
 }
 
 pub struct Session {
@@ -74,7 +76,7 @@ const HOUR: Duration = Duration::from_secs(60 * 60);
 
 fn run_jobs(db: Arc<Mutex<Database>>, dir: DataDir, stop: Arc<AtomicBool>, tx: Sender<Notice>, ctx: egui::Context) {
     let say = |text: String, is_error: bool| {
-        let _ = tx.send(Notice { text, is_error });
+        let _ = tx.send(Notice { text, is_error, at: std::time::Instant::now() });
         ctx.request_repaint();
     };
     let mut last_hourly: Option<Instant> = None;

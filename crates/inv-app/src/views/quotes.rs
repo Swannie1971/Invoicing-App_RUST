@@ -6,7 +6,7 @@ use std::collections::HashMap;
 
 use chrono::NaiveDate;
 use egui::{RichText, TextEdit, Ui};
-use egui_extras::{Column, TableBuilder};
+use egui_extras::Column;
 use inv_core::dates::{add_days, format_stored, iso, parse_iso};
 use inv_core::money::{format_currency, round_cents};
 use inv_core::numbering::DocKind;
@@ -240,8 +240,8 @@ impl QuotesPage {
         let mut act = None;
         let today = iso(chrono::Local::now().date_naive());
         let fmt = |d: &str| format_stored(d, &loaded.date_format);
-        theme::card_frame().show(ui, |ui| {
-            TableBuilder::new(ui)
+        super::common::list_card(ui, |ui| {
+            super::common::table(ui)
                 .striped(true)
                 .column(Column::auto().at_least(90.0))
                 .column(Column::remainder().at_least(110.0).clip(true))
@@ -268,7 +268,7 @@ impl QuotesPage {
                             ui.label(RichText::new(&q.number).font(theme::strong(13.5)));
                         });
                         row.col(|ui| {
-                            ui.vertical(|ui| {
+                            super::common::stack(ui, !q.site.is_empty(), |ui| {
                                 ui.label(client.map_or("Unknown", |c| c.name.as_str()));
                                 if !q.site.is_empty() {
                                     ui.label(RichText::new(q.site.lines().next().unwrap_or("")).small().color(theme::MUTED));
@@ -292,7 +292,7 @@ impl QuotesPage {
                             ui.label(format_currency(q.total, &q.currency));
                         });
                         row.col(|ui| {
-                            ui.vertical(|ui| {
+                            super::common::stack(ui, deposit.is_some(), |ui| {
                                 let (label, color) = status_label(q.status);
                                 match converted_to {
                                     Some(inv) if is_converted => widgets::pill(ui, &format!("Converted → {}", inv.number), color),
@@ -522,7 +522,8 @@ fn convert_dialog(ui: &mut Ui, d: &mut ConvertDialog) -> ConvertResult {
             }
         }
         ui.add_space(10.0);
-        ui.label(RichText::new(format!("The invoice is created as a draft, dated today and due in {} days. You can edit it before sending.", d.terms_days)).small().color(theme::MUTED));
+        let due = if d.terms_days == 0 { "due the same day (COD)".to_string() } else { format!("due in {} days", d.terms_days) };
+        ui.label(RichText::new(format!("The invoice is created as a draft, dated today and {due}. You can edit it before sending.")).small().color(theme::MUTED));
         ui.add_space(12.0);
         ui.horizontal(|ui| {
             let label = if d.deposit.is_some() { "Create final invoice" } else if d.as_deposit { "Create deposit invoice" } else { "Create invoice" };

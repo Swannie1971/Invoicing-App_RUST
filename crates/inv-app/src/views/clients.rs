@@ -2,7 +2,7 @@
 //! which offers to archive a client with history instead. As in the original's Clients tab.
 
 use egui::{RichText, TextEdit, Ui};
-use egui_extras::{Column, TableBuilder};
+use egui_extras::Column;
 use inv_infra::store::StoreError;
 use inv_infra::store::clients::{self, Client, ClientInput, History};
 
@@ -100,8 +100,8 @@ impl ClientsPage {
         let mut email = None;
         let mut delete = None;
         let mut restore = None;
-        theme::card_frame().show(ui, |ui| {
-            TableBuilder::new(ui)
+        super::common::list_card(ui, |ui| {
+            super::common::table(ui)
                 .striped(true)
                 .column(Column::remainder().at_least(160.0))
                 .column(Column::remainder().at_least(160.0))

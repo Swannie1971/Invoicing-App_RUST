@@ -6,7 +6,7 @@ use std::collections::HashMap;
 
 use chrono::NaiveDate;
 use egui::{RichText, TextEdit, Ui};
-use egui_extras::{Column, TableBuilder};
+use egui_extras::Column;
 use inv_core::dates::{add_days, format_stored, iso, parse_iso};
 use inv_core::invoices::InvoiceStatus;
 use inv_core::money::format_currency;
@@ -253,8 +253,8 @@ impl InvoicesPage {
         }
         let mut act = None;
         let fmt = |d: &str| format_stored(d, &loaded.date_format);
-        theme::card_frame().show(ui, |ui| {
-            TableBuilder::new(ui)
+        super::common::list_card(ui, |ui| {
+            super::common::table(ui)
                 .striped(true)
                 .column(Column::auto().at_least(90.0))
                 .column(Column::remainder().at_least(110.0).clip(true))
@@ -289,7 +289,7 @@ impl InvoicesPage {
                             ui.label(RichText::new(&inv.number).font(theme::strong(13.5)));
                         });
                         row.col(|ui| {
-                            ui.vertical(|ui| {
+                            super::common::stack(ui, !inv.site.is_empty(), |ui| {
                                 ui.label(client.map_or("Unknown", |c| c.name.as_str()));
                                 if !inv.site.is_empty() {
                                     ui.add(egui::Label::new(RichText::new(inv.site.lines().next().unwrap_or("")).small().color(theme::MUTED)).truncate());
@@ -312,8 +312,9 @@ impl InvoicesPage {
                                 ui.label(RichText::new("-").color(theme::FAINT));
                             }
                         });
+                        let notes = (b.amount_paid > 0.0 && b.balance_due > 0.0) || b.amount_credited > 0.0 || inv.emailed_at.is_some() || inv.reminder_count > 0;
                         row.col(|ui| {
-                            ui.vertical(|ui| {
+                            super::common::stack(ui, notes, |ui| {
                                 let (label, color) = display_status(b);
                                 widgets::pill(ui, label, color);
                                 let small = |ui: &mut Ui, t: String| {

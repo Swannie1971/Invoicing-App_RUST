@@ -208,8 +208,19 @@ impl BusinessPage {
 
             card(ui, "Defaults", Some("Filled in on new invoices and quotes. You can still change them on each document."), |ui| {
                 grid(ui, "biz-defaults", |ui| {
+                    // COD is stored as 0 days: the invoice is due on its own date
                     ui.label("Payment terms");
-                    ui.add(egui::DragValue::new(&mut info.payment_terms_days).range(0..=365).suffix(" days until an invoice is due"));
+                    ui.horizontal(|ui| {
+                        let mut cod = info.payment_terms_days == 0;
+                        if ui.radio_value(&mut cod, false, "").changed() {
+                            info.payment_terms_days = 30;
+                        }
+                        ui.add_enabled(!cod, egui::DragValue::new(&mut info.payment_terms_days).range(1..=365).suffix(" days until an invoice is due"));
+                        ui.add_space(16.0);
+                        if ui.radio_value(&mut cod, true, "COD (cash on delivery: due on the invoice date)").changed() {
+                            info.payment_terms_days = 0;
+                        }
+                    });
                     ui.end_row();
                     ui.label("Quotes valid for");
                     ui.add(egui::DragValue::new(&mut info.quote_valid_days).range(0..=365).suffix(" days"));
@@ -478,9 +489,9 @@ fn muted(ui: &mut Ui, text: &str) {
 }
 
 fn image_preview(ui: &mut Ui, session: &Session, url: Option<&str>, size: f32) {
-    match url.and_then(|u| session.dir.upload_file(u)).filter(|p| p.exists()) {
-        Some(path) => {
-            ui.add(egui::Image::new(format!("file://{}", path.display())).fit_to_exact_size(egui::vec2(size, size)).corner_radius(4));
+    match url.and_then(|u| super::common::picture_uri(ui.ctx(), &session.dir, u)) {
+        Some(uri) => {
+            ui.add(egui::Image::new(uri).fit_to_exact_size(egui::vec2(size, size)).corner_radius(4));
         }
         None => {
             ui.label(RichText::new("None").color(theme::MUTED));

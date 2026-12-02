@@ -5,7 +5,7 @@ use std::collections::HashMap;
 
 use chrono::NaiveDate;
 use egui::{RichText, TextEdit, Ui};
-use egui_extras::{Column, TableBuilder};
+use egui_extras::Column;
 use inv_core::credit::{self as rules, CreditedInvoice};
 use inv_core::dates::{format_stored, iso};
 use inv_core::invoices::InvoiceStatus;
@@ -186,8 +186,8 @@ impl CreditNotesPage {
                 Delete(CreditNote),
             }
             let mut act = None;
-            theme::card_frame().show(ui, |ui| {
-                TableBuilder::new(ui)
+            super::common::list_card(ui, |ui| {
+                super::common::table(ui)
                     .striped(true)
                     .column(Column::auto().at_least(90.0))
                     .column(Column::auto().at_least(90.0))
@@ -222,7 +222,7 @@ impl CreditNotesPage {
                                 ui.label(RichText::new(format_currency(n.total, &n.currency)).color(theme::VIOLET));
                             });
                             row.col(|ui| {
-                                ui.vertical(|ui| {
+                                super::common::stack(ui, n.emailed_at.is_some(), |ui| {
                                     ui.label(&n.reason);
                                     if let Some(e) = &n.emailed_at {
                                         ui.label(RichText::new(format!("Emailed {}", fmt(e))).small().color(theme::MUTED));

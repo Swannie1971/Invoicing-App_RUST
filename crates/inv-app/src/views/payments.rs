@@ -4,7 +4,7 @@
 
 use chrono::NaiveDate;
 use egui::{RichText, TextEdit, Ui};
-use egui_extras::{Column, TableBuilder};
+use egui_extras::Column;
 use inv_core::dates::{format_stored, iso};
 use inv_core::invoices::InvoiceStatus;
 use inv_core::money::format_currency;
@@ -141,8 +141,8 @@ impl PaymentsPage {
                 .collect();
             ui.label(RichText::new(format!("{} of {}", shown.len(), all.len())).small().color(theme::FAINT));
             let mut delete = None;
-            theme::card_frame().show(ui, |ui| {
-                TableBuilder::new(ui)
+            super::common::list_card(ui, |ui| {
+                super::common::table(ui)
                     .striped(true)
                     .column(Column::auto().at_least(90.0))
                     .column(Column::remainder().at_least(140.0))

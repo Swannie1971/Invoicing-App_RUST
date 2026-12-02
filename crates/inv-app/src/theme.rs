@@ -15,17 +15,11 @@ pub const MUTED: Color32 = Color32::from_rgb(0x8B, 0x93, 0xA5);
 pub const FAINT: Color32 = Color32::from_rgb(0x5C, 0x63, 0x73);
 
 pub const ACCENT: Color32 = Color32::from_rgb(0x34, 0xD3, 0x99); // emerald
-#[allow(dead_code)] // status colours, used from phase 4
 pub const GREEN: Color32 = Color32::from_rgb(0x4A, 0xDE, 0x80);
-#[allow(dead_code)] // status colours, used from phase 4
 pub const AMBER: Color32 = Color32::from_rgb(0xFB, 0xBF, 0x24);
-#[allow(dead_code)] // status colours, used from phase 4
 pub const RED: Color32 = Color32::from_rgb(0xF8, 0x71, 0x71);
-#[allow(dead_code)] // status colours, used from phase 4
 pub const BLUE: Color32 = Color32::from_rgb(0x60, 0xA5, 0xFA);
-#[allow(dead_code)] // status colours, used from phase 4
 pub const VIOLET: Color32 = Color32::from_rgb(0xA7, 0x8B, 0xFA);
-#[allow(dead_code)]
 pub const RUST: Color32 = Color32::from_rgb(0xF9, 0x73, 0x16);
 
 pub const RADIUS: u8 = 10;
@@ -98,6 +92,43 @@ pub fn apply(ctx: &egui::Context) {
             state.expansion = 0.0;
         }
     });
+}
+
+/// The colours buttons can light up in when the mouse is over them (Settings → Appearance):
+/// (key saved in settings.json, name shown, colour). "grey" is the plain look.
+pub const HOVER_COLOURS: [(&str, &str, Color32); 8] = [
+    ("emerald", "Emerald (the app's green)", ACCENT),
+    ("blue", "Blue", BLUE),
+    ("violet", "Violet", VIOLET),
+    ("teal", "Teal", Color32::from_rgb(0x2D, 0xD4, 0xBF)),
+    ("amber", "Amber", AMBER),
+    ("orange", "Orange", RUST),
+    ("rose", "Rose", Color32::from_rgb(0xFB, 0x71, 0x85)),
+    ("grey", "Grey (no colour)", Color32::from_rgb(0x3A, 0x41, 0x50)),
+];
+
+/// Buttons and other controls light up in `key`'s colour when the mouse is over them (and
+/// while pressed). Unknown keys get the default.
+pub fn set_hover_accent(ctx: &egui::Context, key: &str) {
+    let colour = HOVER_COLOURS.iter().find(|(k, _, _)| *k == key).unwrap_or(&HOVER_COLOURS[0]).2;
+    let grey = key == "grey";
+    let base = Color32::from_rgb(0x2A, 0x30, 0x3C);
+    let (hover_fill, press_fill) = if grey { (base, Color32::from_rgb(0x31, 0x38, 0x46)) } else { (mix(base, colour, 0.28), mix(base, colour, 0.4)) };
+    ctx.all_styles_mut(|style| {
+        let w = &mut style.visuals.widgets;
+        w.hovered.bg_fill = hover_fill;
+        w.hovered.weak_bg_fill = hover_fill;
+        w.hovered.bg_stroke = Stroke::new(1.0, colour);
+        w.active.bg_fill = press_fill;
+        w.active.weak_bg_fill = press_fill;
+        w.active.bg_stroke = Stroke::new(1.0, if grey { ACCENT } else { colour });
+    });
+}
+
+/// `a` blended `t` of the way towards `b`.
+fn mix(a: Color32, b: Color32, t: f32) -> Color32 {
+    let m = |x: u8, y: u8| (x as f32 + (y as f32 - x as f32) * t).round() as u8;
+    Color32::from_rgb(m(a.r(), b.r()), m(a.g(), b.g()), m(a.b(), b.b()))
 }
 
 fn install_fonts(ctx: &egui::Context) {
