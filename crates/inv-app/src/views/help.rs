@@ -49,7 +49,7 @@ impl HelpView {
                     continue;
                 }
                 any = true;
-                ui.label(RichText::new(widgets::spaced(cat.title())).font(theme::strong(11.5)).color(theme::ACCENT));
+                ui.label(RichText::new(widgets::spaced(cat.title())).font(theme::strong(11.5)).color(theme::accent()));
                 ui.add_space(6.0);
                 for t in topics {
                     // A search opens every matching topic, so the answer is visible straight away.
@@ -59,7 +59,7 @@ impl HelpView {
                         ui.set_width(ui.available_width());
                         let header = ui
                             .horizontal(|ui| {
-                                ui.label(RichText::new(if open { icon::CHEVRON_DOWN } else { icon::CHEVRON_RIGHT }).font(theme::icon_font(12.0)).color(theme::ACCENT));
+                                ui.label(RichText::new(if open { icon::CHEVRON_DOWN } else { icon::CHEVRON_RIGHT }).font(theme::icon_font(12.0)).color(theme::accent()));
                                 ui.vertical(|ui| {
                                     ui.label(RichText::new(t.title).font(theme::strong(15.0)));
                                     ui.label(RichText::new(t.summary).color(theme::MUTED));
@@ -112,8 +112,8 @@ fn blocks(ui: &mut Ui, blocks: &[Block]) {
                 step += 1;
                 ui.horizontal_top(|ui| {
                     let (r, _) = ui.allocate_exact_size(egui::vec2(22.0, 22.0), egui::Sense::hover());
-                    ui.painter().circle_filled(r.center(), 11.0, theme::ACCENT.gamma_multiply(0.18));
-                    ui.painter().text(r.center(), egui::Align2::CENTER_CENTER, step.to_string(), theme::strong(12.0), theme::ACCENT);
+                    ui.painter().circle_filled(r.center(), 11.0, theme::accent().gamma_multiply(0.18));
+                    ui.painter().text(r.center(), egui::Align2::CENTER_CENTER, step.to_string(), theme::strong(12.0), theme::accent());
                     ui.add(egui::Label::new(RichText::new(*t)).wrap());
                 });
                 ui.add_space(4.0);
@@ -145,7 +145,7 @@ fn blocks(ui: &mut Ui, blocks: &[Block]) {
                 ui.horizontal(|ui| {
                     ui.allocate_ui_with_layout(egui::vec2(200.0, 18.0), egui::Layout::left_to_right(egui::Align::Center), |ui| {
                         ui.set_min_width(200.0);
-                        ui.label(RichText::new(*a).monospace().color(theme::ACCENT));
+                        ui.label(RichText::new(*a).monospace().color(theme::accent()));
                     });
                     ui.label(RichText::new("▪").color(theme::FAINT));
                     ui.add(egui::Label::new(RichText::new(*b).color(theme::MUTED)).wrap());

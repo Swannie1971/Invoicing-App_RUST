@@ -3,6 +3,7 @@
 
 use egui::{Color32, CornerRadius, FontData, FontDefinitions, FontFamily, FontId, Margin, Stroke, TextStyle};
 use std::sync::Arc;
+use std::sync::atomic::{AtomicU32, Ordering};
 
 pub const BG: Color32 = Color32::from_rgb(0x0E, 0x10, 0x14);
 pub const SIDEBAR: Color32 = Color32::from_rgb(0x13, 0x16, 0x1C);
@@ -94,9 +95,10 @@ pub fn apply(ctx: &egui::Context) {
     });
 }
 
-/// The colours buttons can light up in when the mouse is over them (Settings → Appearance):
-/// (key saved in settings.json, name shown, colour). "grey" is the plain look.
-pub const HOVER_COLOURS: [(&str, &str, Color32); 8] = [
+/// The accent colours to choose from (Settings → Appearance): (key saved in settings.json,
+/// name shown, colour). The accent is used for the menu, highlights, selections, links and
+/// buttons under the mouse; status colours (Paid, Overdue...) keep their own.
+pub const ACCENTS: [(&str, &str, Color32); 7] = [
     ("emerald", "Emerald (the app's green)", ACCENT),
     ("blue", "Blue", BLUE),
     ("violet", "Violet", VIOLET),
@@ -104,25 +106,38 @@ pub const HOVER_COLOURS: [(&str, &str, Color32); 8] = [
     ("amber", "Amber", AMBER),
     ("orange", "Orange", RUST),
     ("rose", "Rose", Color32::from_rgb(0xFB, 0x71, 0x85)),
-    ("grey", "Grey (no colour)", Color32::from_rgb(0x3A, 0x41, 0x50)),
 ];
 
-/// Buttons and other controls light up in `key`'s colour when the mouse is over them (and
-/// while pressed). Unknown keys get the default.
-pub fn set_hover_accent(ctx: &egui::Context, key: &str) {
-    let colour = HOVER_COLOURS.iter().find(|(k, _, _)| *k == key).unwrap_or(&HOVER_COLOURS[0]).2;
-    let grey = key == "grey";
+/// The accent in use (0xRRGGBB), emerald until `set_accent` is called.
+static CURRENT_ACCENT: AtomicU32 = AtomicU32::new(0x34D399);
+
+/// The accent colour in use: use this rather than `ACCENT` so the chosen colour shows.
+pub fn accent() -> Color32 {
+    let v = CURRENT_ACCENT.load(Ordering::Relaxed);
+    Color32::from_rgb((v >> 16) as u8, (v >> 8) as u8, v as u8)
+}
+
+/// Makes `key`'s colour the accent: everything drawn with `accent()`, plus egui's own
+/// selections, links and controls under the mouse (or pressed). Unknown keys get emerald.
+pub fn set_accent(ctx: &egui::Context, key: &str) {
+    let colour = ACCENTS.iter().find(|(k, _, _)| *k == key).unwrap_or(&ACCENTS[0]).2;
+    CURRENT_ACCENT.store(u32::from_be_bytes([0, colour.r(), colour.g(), colour.b()]), Ordering::Relaxed);
     let base = Color32::from_rgb(0x2A, 0x30, 0x3C);
-    let (hover_fill, press_fill) = if grey { (base, Color32::from_rgb(0x31, 0x38, 0x46)) } else { (mix(base, colour, 0.28), mix(base, colour, 0.4)) };
+    let (hover_fill, press_fill) = (mix(base, colour, 0.28), mix(base, colour, 0.4));
     ctx.all_styles_mut(|style| {
-        let w = &mut style.visuals.widgets;
+        let v = &mut style.visuals;
+        v.hyperlink_color = colour;
+        v.selection.bg_fill = colour.linear_multiply(0.35);
+        v.selection.stroke = Stroke::new(1.0, colour);
+        let w = &mut v.widgets;
         w.hovered.bg_fill = hover_fill;
         w.hovered.weak_bg_fill = hover_fill;
         w.hovered.bg_stroke = Stroke::new(1.0, colour);
         w.active.bg_fill = press_fill;
         w.active.weak_bg_fill = press_fill;
-        w.active.bg_stroke = Stroke::new(1.0, if grey { ACCENT } else { colour });
+        w.active.bg_stroke = Stroke::new(1.0, colour);
     });
+    ctx.request_repaint();
 }
 
 /// `a` blended `t` of the way towards `b`.

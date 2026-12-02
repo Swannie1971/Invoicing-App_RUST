@@ -18,13 +18,14 @@ pub struct AppSettings {
     /// Green messages at the top go after this many seconds; 0 = they stay until dismissed.
     /// Errors always stay until dismissed.
     pub notice_seconds: u32,
-    /// The colour buttons light up in under the mouse (a `theme::HOVER_COLOURS` key).
-    pub hover_colour: String,
+    /// The accent colour (a `theme::ACCENTS` key). Read from the old name too.
+    #[serde(alias = "hover_colour")]
+    pub accent_colour: String,
 }
 
 impl Default for AppSettings {
     fn default() -> Self {
-        Self { auto_lock_minutes: 15, last_username: String::new(), show_costs: false, notice_seconds: 15, hover_colour: "emerald".into() }
+        Self { auto_lock_minutes: 15, last_username: String::new(), show_costs: false, notice_seconds: 15, accent_colour: "emerald".into() }
     }
 }
 

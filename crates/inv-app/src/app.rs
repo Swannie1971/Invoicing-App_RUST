@@ -107,13 +107,15 @@ impl InvoicingApp {
     pub fn new(ctx: &egui::Context) -> Self {
         let dir = DataDir::default_location();
         let settings = AppSettings::load(&dir);
-        theme::set_hover_accent(ctx, &settings.hover_colour);
-        // Debug builds only: DN_SHOT_HOVER=<colour> draws every button as if the mouse were over
-        // it, to see the hover colour in a screenshot.
+        theme::set_accent(ctx, &settings.accent_colour);
+        // Debug builds only: DN_SHOT_ACCENT=<colour> uses that accent; DN_SHOT_HOVER=1 also draws
+        // every button as if the mouse were over it, to see both in a screenshot.
         #[cfg(debug_assertions)]
-        if let Ok(key) = std::env::var("DN_SHOT_HOVER") {
-            theme::set_hover_accent(ctx, &key);
-            ctx.all_styles_mut(|s| s.visuals.widgets.inactive = s.visuals.widgets.hovered);
+        if let Ok(key) = std::env::var("DN_SHOT_ACCENT") {
+            theme::set_accent(ctx, &key);
+            if std::env::var_os("DN_SHOT_HOVER").is_some() {
+                ctx.all_styles_mut(|s| s.visuals.widgets.inactive = s.visuals.widgets.hovered);
+            }
         }
         let mode = Mode::Locked(LockView::first(&dir, &settings.last_username));
         #[cfg_attr(not(debug_assertions), allow(unused_mut))]
@@ -359,7 +361,7 @@ fn nav_item(ui: &mut Ui, icon: &str, text: &str, selected: bool) -> egui::Respon
     let width = ui.available_width();
     let (rect, resp) = ui.allocate_exact_size(vec2(width, 34.0), egui::Sense::click());
     let fill = if selected {
-        theme::ACCENT.gamma_multiply(0.12)
+        theme::accent().gamma_multiply(0.12)
     } else if resp.hovered() {
         theme::CARD_HOVER
     } else {
@@ -368,11 +370,11 @@ fn nav_item(ui: &mut Ui, icon: &str, text: &str, selected: bool) -> egui::Respon
     let p = ui.painter();
     p.rect_filled(rect, CornerRadius::same(7), fill);
     if selected {
-        p.rect_filled(egui::Rect::from_min_size(rect.min + vec2(0.0, 8.0), vec2(3.0, 18.0)), CornerRadius::same(2), theme::ACCENT);
+        p.rect_filled(egui::Rect::from_min_size(rect.min + vec2(0.0, 8.0), vec2(3.0, 18.0)), CornerRadius::same(2), theme::accent());
     }
     let color = if selected { theme::TEXT } else { Color32::from_rgb(0xC4, 0xC9, 0xD4) };
     p.text(rect.left_center() + vec2(14.0, 0.0), egui::Align2::LEFT_CENTER, icon, theme::icon_font(14.0),
-        if selected { theme::ACCENT } else { theme::MUTED });
+        if selected { theme::accent() } else { theme::MUTED });
     let galley = p.layout(text.to_owned(), egui::FontId::proportional(14.0), color, width - 50.0);
     p.galley(rect.left_center() + vec2(40.0, -galley.size().y / 2.0), galley, color);
     resp.on_hover_cursor(egui::CursorIcon::PointingHand)

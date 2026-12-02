@@ -161,7 +161,7 @@ pub fn show(ui: &mut Ui, updater: &mut Updater, data_dir: &std::path::Path) -> A
         }
         ui.add_space(8.0);
         ui.horizontal(|ui| {
-            if ui.add_enabled(!st.downloading, egui::Button::new(RichText::new("Install update").font(theme::strong(14.0))).fill(theme::ACCENT.gamma_multiply(0.35))).clicked() {
+            if ui.add_enabled(!st.downloading, egui::Button::new(RichText::new("Install update").font(theme::strong(14.0))).fill(theme::accent().gamma_multiply(0.35))).clicked() {
                 action = Action::Install;
             }
             if ui.button("Manual download").on_hover_text("Download the new exe in your browser instead").clicked() {
@@ -196,7 +196,7 @@ pub fn card_contents(ui: &mut Ui, updater: &mut Updater) {
         }
     });
     let (text, color) = match (&st.available, &st.last_check) {
-        (Some(u), _) => (format!("Version {} is available.", u.version), theme::ACCENT),
+        (Some(u), _) => (format!("Version {} is available.", u.version), theme::accent()),
         (None, Some((t, Ok(_)))) => (format!("Up to date (checked {}).", t.format("%H:%M")), theme::GREEN),
         (None, Some((t, Err(e)))) => (format!("Couldn't check at {}: {e}", t.format("%H:%M")), theme::AMBER),
         (None, None) => ("Checked automatically each time DN Invoicing starts.".into(), theme::MUTED),

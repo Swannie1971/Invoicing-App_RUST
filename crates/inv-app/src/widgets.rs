@@ -26,15 +26,15 @@ pub fn progress_bar(ui: &mut Ui, fraction: f32, label: Option<&str>) -> Response
     let fill_x = rect.left() + rect.width() * fraction;
     if fraction > 0.0 {
         let fill = egui::Rect::from_min_max(rect.min, pos2(fill_x.max(rect.left() + 6.0), rect.bottom()));
-        p.rect_filled(fill, r, theme::ACCENT);
+        p.rect_filled(fill, r, theme::accent());
     }
     let text = label.map(str::to_string).unwrap_or_else(|| format!("{:.0}%", fraction * 100.0));
     let font = theme::strong(12.5);
-    let galley = p.layout_no_wrap(text.clone(), font.clone(), theme::ACCENT);
+    let galley = p.layout_no_wrap(text.clone(), font.clone(), theme::accent());
     let at = rect.center() - galley.size() / 2.0;
     // Unfilled side: accent text on the track.
     let right = egui::Rect::from_min_max(pos2(fill_x, rect.top()), rect.max);
-    ui.painter().with_clip_rect(right).galley(at, galley, theme::ACCENT);
+    ui.painter().with_clip_rect(right).galley(at, galley, theme::accent());
     // Filled side: black text on the accent fill.
     let left = egui::Rect::from_min_max(rect.min, pos2(fill_x, rect.bottom()));
     let dark = ui.painter().layout_no_wrap(text, font, Color32::BLACK);
@@ -56,7 +56,7 @@ pub fn pill(ui: &mut Ui, text: &str, color: Color32) -> Response {
 
 pub fn section_title(ui: &mut Ui, icon: &str, title: &str) {
     ui.horizontal(|ui| {
-        ui.label(egui::RichText::new(icon).font(theme::icon_font(15.0)).color(theme::ACCENT));
+        ui.label(egui::RichText::new(icon).font(theme::icon_font(15.0)).color(theme::accent()));
         ui.label(egui::RichText::new(title).font(theme::strong(15.0)));
     });
     ui.add_space(6.0);

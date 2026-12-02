@@ -82,15 +82,15 @@ impl SettingsPage {
             card(ui, "Appearance", |ui| {
                 let mut changed = false;
                 egui::Grid::new("appearance").num_columns(2).spacing([16.0, 9.0]).min_col_width(170.0).show(ui, |ui| {
-                    ui.label("Button colour");
-                    let current = theme::HOVER_COLOURS.iter().find(|(k, _, _)| *k == settings.hover_colour).unwrap_or(&theme::HOVER_COLOURS[0]);
+                    ui.label("Accent colour");
+                    let current = theme::ACCENTS.iter().find(|(k, _, _)| *k == settings.accent_colour).unwrap_or(&theme::ACCENTS[0]);
                     egui::ComboBox::from_id_salt("hover-colour").width(260.0).selected_text(current.1).show_ui(ui, |ui| {
-                        for (key, name, colour) in theme::HOVER_COLOURS {
+                        for (key, name, colour) in theme::ACCENTS {
                             ui.horizontal(|ui| {
                                 let (r, _) = ui.allocate_exact_size(egui::vec2(12.0, 12.0), egui::Sense::hover());
                                 ui.painter().circle_filled(r.center(), 6.0, colour);
-                                if ui.selectable_label(settings.hover_colour == key, name).clicked() {
-                                    settings.hover_colour = key.to_string();
+                                if ui.selectable_label(settings.accent_colour == key, name).clicked() {
+                                    settings.accent_colour = key.to_string();
                                     changed = true;
                                 }
                             });
@@ -98,7 +98,7 @@ impl SettingsPage {
                     });
                     ui.end_row();
                     ui.label("");
-                    ui.label(RichText::new("The colour buttons light up in when the mouse is over them.").small().color(theme::MUTED));
+                    ui.label(RichText::new("Used for the menu, highlights and buttons under the mouse. Status colours (Paid, Overdue...) stay as they are.").small().color(theme::MUTED));
                     ui.end_row();
                     ui.label("Messages at the top");
                     ui.horizontal(|ui| {
@@ -108,7 +108,7 @@ impl SettingsPage {
                     ui.end_row();
                 });
                 if changed {
-                    theme::set_hover_accent(ui.ctx(), &settings.hover_colour);
+                    theme::set_accent(ui.ctx(), &settings.accent_colour);
                     let _ = settings.save(&session.dir);
                 }
             });

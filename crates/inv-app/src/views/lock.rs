@@ -312,7 +312,7 @@ pub fn show_key(ui: &mut Ui, key: &Zeroizing<String>, saved: &mut bool) -> bool 
     egui::Frame::new().fill(theme::BG).corner_radius(8).inner_margin(14).show(ui, |ui| {
         ui.set_width(ui.available_width());
         ui.vertical_centered(|ui| {
-            ui.label(RichText::new(key.as_str()).font(egui::FontId::monospace(17.0)).color(theme::ACCENT));
+            ui.label(RichText::new(key.as_str()).font(egui::FontId::monospace(17.0)).color(theme::accent()));
         });
     });
     ui.add_space(6.0);

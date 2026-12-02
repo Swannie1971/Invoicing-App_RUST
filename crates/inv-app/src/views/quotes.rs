@@ -308,7 +308,7 @@ impl QuotesPage {
                                 if !is_converted && q.status != QuoteStatus::Declined {
                                     let label = if deposit.is_some() { "Final invoice" } else { "Convert" };
                                     let hover = if deposit.is_some() { "Final invoice for the rest" } else { "Convert to invoice" };
-                                    if ui.small_button(RichText::new(label).color(theme::ACCENT)).on_hover_text(hover).clicked() {
+                                    if ui.small_button(RichText::new(label).color(theme::accent())).on_hover_text(hover).clicked() {
                                         act = Some(Act::Convert(q.id.clone()));
                                     }
                                 }
