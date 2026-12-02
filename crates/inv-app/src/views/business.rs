@@ -258,7 +258,7 @@ impl BusinessPage {
                 ui.checkbox(&mut info.invoice_pictures, "Show pictures on invoices");
             });
 
-            card(ui, "Overdue reminders", Some("Sent invoices past their due date are marked Overdue automatically. To remind a client, use Remind on an overdue invoice: it emails them a polite reminder with the invoice attached. Or let the app send them for you:"), |ui| {
+            card(ui, "Overdue reminders", Some("Sent invoices past their due date are marked Overdue automatically. To remind a client, choose Send payment reminder in an overdue invoice's ⋯ menu: it emails them a polite reminder with the invoice attached. Or let the app send them for you:"), |ui| {
                 ui.checkbox(&mut info.reminders_enabled, "Send reminders automatically");
                 ui.add_space(4.0);
                 grid(ui, "biz-reminders", |ui| {

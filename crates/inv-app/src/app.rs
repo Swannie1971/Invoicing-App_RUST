@@ -492,6 +492,7 @@ impl eframe::App for InvoicingApp {
                         }
                     },
                     Nav::Business => self.pages.business.show(ui, session, &mut self.notices),
+                    Nav::Help => self.pages.help.show(ui),
                     Nav::Clients => self.pages.clients.show(ui, session, &mut self.notices),
                     Nav::Products => self.pages.products.show(ui, session, &mut self.notices),
                     Nav::Invoices => self.pages.invoices.show(ui, session, &mut self.settings, &mut self.notices),
@@ -501,7 +502,6 @@ impl eframe::App for InvoicingApp {
                     Nav::Recurring => self.pages.recurring.show(ui, session, &mut self.settings, &mut self.notices),
                     Nav::Dashboard => self.pages.dashboard.show(ui, session, &mut self.notices),
                     Nav::Reports => self.pages.reports.show(ui, session, &mut self.notices),
-                    nav => views::placeholder(ui, nav),
                 }
                 match self.pages.invoices.request.take() {
                     Some(views::invoices::Request::IssueCreditNote(id)) => {
@@ -533,6 +533,7 @@ struct Pages {
     reports: views::reports::ReportsPage,
     business: views::business::BusinessPage,
     settings: views::settings::SettingsPage,
+    help: views::help::HelpView,
 }
 
 impl Pages {
